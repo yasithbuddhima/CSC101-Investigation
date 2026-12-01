@@ -1,198 +1,240 @@
-"""CSC101 investigation data and level definitions. Organizer-only source."""
-import sqlite3, random, os
+"""CSC101:Investigation — two games, original fictional evidence and moderate tasks."""
+import os,sqlite3
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-DATA=Path(os.environ.get('CSC_DATA_DIR', str(ROOT/'data')))
+DATA=Path(os.environ.get('CSC_DATA_DIR',str(ROOT/'data')))
 DATA.mkdir(parents=True,exist_ok=True)
-EDITION='2'
-LEVELS=[
- dict(id='brief',title='1 · The empty stage',parents=[],points=100,tables=['reports'],prompt='Find the missing-cat report filed at CS Auditorium on 2026-08-14. Return report_id, then witness_code.',solution="SELECT report_id, witness_code FROM reports WHERE location='CS Auditorium' AND day='2026-08-14' AND category='missing cat'",hints=['Filter the reports by location, date and category.','Use WHERE with three conditions joined by AND.']),
- dict(id='witness',title='2 · Follow the pawprints',parents=['brief'],points=150,tables=['reports','statements'],prompt='Follow the witness_code from the missing-cat report. Return the witness statement’s destination and clue_code.',solution="SELECT s.destination,s.clue_code FROM statements s JOIN reports r ON r.witness_code=s.witness_code WHERE r.report_id=47",hints=['Join statements to reports using witness_code.','The missing-cat report identifies the witness you need.']),
- dict(id='snacks',title='3 · The snack trail',parents=['brief'],points=150,tables=['purchases','people'],prompt='A note in the incident report mentions fish buns. Find who bought at least 3 fish buns in total on the incident date. Return student_code, name and total quantity, ordered by student_code.',solution="SELECT p.student_code,p.name,SUM(b.quantity) FROM people p JOIN purchases b ON b.student_code=p.student_code WHERE b.day='2026-08-14' AND b.item='fish bun' GROUP BY p.student_code,p.name HAVING SUM(b.quantity)>=3 ORDER BY p.student_code",hints=['Join purchases and people; filter the date and item.','GROUP BY the person and use HAVING SUM(quantity) >= 3.']),
- dict(id='route',title='4 · Theatre detective',parents=['witness'],points=200,tables=['sightings','statements','reports'],prompt='At the destination identified by the witness, find sightings matching the report’s cat description on the incident date. Return sighting_id, seen_at and next_location, ordered by seen_at.',solution="SELECT sighting_id,seen_at,next_location FROM sightings WHERE location=(SELECT s.destination FROM statements s JOIN reports r ON r.witness_code=s.witness_code WHERE r.report_id=47) AND description='white cat with brown spots' AND day='2026-08-14' ORDER BY seen_at",hints=['The witness points to Ruhuna Wala. Match the description in the report.','Use a subquery for the destination, or join through the witness statement.']),
- dict(id='helper',title='5 · An innocent accomplice',parents=['snacks'],points=200,tables=['purchases','people','bookings'],prompt='Of the people who bought at least 3 fish buns that day, who booked Sandaluthalaya after 16:00 on the incident date? Return student_code, name and booking_code, ordered by student_code.',solution="SELECT p.student_code,p.name,b.booking_code FROM people p JOIN bookings b ON b.student_code=p.student_code WHERE b.location='Sandaluthalaya' AND b.day='2026-08-14' AND b.starts_at>'16:00' AND p.student_code IN (SELECT student_code FROM purchases WHERE day='2026-08-14' AND item='fish bun' GROUP BY student_code HAVING SUM(quantity)>=3) ORDER BY p.student_code",hints=['Intersect qualifying snack buyers with the terrace bookings.','Use IN with a grouped purchases subquery.']),
- dict(id='final',title='6 · The empty blue bench',parents=['route','helper'],points=300,tables=['messages','bookings'],prompt='Follow both branches. At the final sighting’s next_location, find the message tied to the helper’s qualifying booking. Return message_code, hiding_spot and explanation.',solution="SELECT m.message_code,m.hiding_spot,m.explanation FROM messages m JOIN bookings b ON b.booking_code=m.booking_code WHERE b.booking_code='B-729' AND b.location='Sandaluthalaya'",hints=['Connect messages to bookings using booking_code.','Combine the terrace destination with the booking identified in level 5.'])]
-def build():
- path=DATA/'mystery-v2.db'
- if path.exists(): return
- temporary=path.with_suffix('.building')
- if temporary.exists(): temporary.unlink()
- con=sqlite3.connect(temporary)
- con.executescript('''CREATE TABLE reports(report_id INTEGER PRIMARY KEY,day TEXT,location TEXT,category TEXT,description TEXT,witness_code TEXT);
- CREATE TABLE statements(witness_code TEXT PRIMARY KEY,destination TEXT,clue_code TEXT,statement TEXT);
- CREATE TABLE people(student_code TEXT PRIMARY KEY,name TEXT);
- CREATE TABLE purchases(purchase_id INTEGER PRIMARY KEY,student_code TEXT,day TEXT,item TEXT,quantity INTEGER);
- CREATE TABLE sightings(sighting_id INTEGER PRIMARY KEY,day TEXT,location TEXT,description TEXT,seen_at TEXT,next_location TEXT);
- CREATE TABLE bookings(booking_code TEXT PRIMARY KEY,student_code TEXT,day TEXT,location TEXT,starts_at TEXT);
- CREATE TABLE messages(message_code TEXT PRIMARY KEY,booking_code TEXT,hiding_spot TEXT,explanation TEXT);''')
- rng=random.Random(101)
- locations=['CS Auditorium','CS LAB','Ruhuna Wala','Sandaluthalaya','Main Library','Students Canteen']
- for i in range(1,121):
-  if i==47: continue
-  con.execute('INSERT INTO reports VALUES(?,?,?,?,?,?)',(i,'2026-08-13',rng.choice(locations),'lost umbrella','Another umbrella has graduated without its owner.',f'W-{i}'))
- con.execute('INSERT INTO reports VALUES(?,?,?,?,?,?)',(47,'2026-08-14','CS Auditorium','missing cat','Gamage Malli: white cat with brown spots. No stage appearance today! A volunteer mentioned fish buns. Investigate today’s records.','W-204'))
- con.execute('INSERT INTO statements VALUES(?,?,?,?)',('W-204','Ruhuna Wala','PAW-17','He walked toward Ruhuna Wala as if he owned the theatre. He looked perfectly happy.'))
- for i in range(1,81):
-  con.execute('INSERT INTO statements VALUES(?,?,?,?)',(f'W-{i}',rng.choice(locations),f'NOTE-{i}','I saw a bag. Or perhaps a very ambitious leaf.'))
- names=['Nimali Perera','Kasun Silva','Tharushi Fernando','Amal Jayasinghe']
- for i in range(1,101):
-  con.execute('INSERT INTO people VALUES(?,?)',(f'P-{i:03}',names[i-1] if i<=4 else f'Campus Volunteer {i}'))
-  con.execute('INSERT INTO purchases VALUES(?,?,?,?,?)',(i,f'P-{i:03}','2026-08-14','fish bun' if i<=4 else rng.choice(['tea','plain bun','water']),1))
- con.executemany('INSERT INTO purchases VALUES(?,?,?,?,?)',[(101,'P-001','2026-08-14','fish bun',2),(102,'P-002','2026-08-14','fish bun',3),(103,'P-003','2026-08-13','fish bun',5)])
- for i in range(1,181):
-  con.execute('INSERT INTO sightings VALUES(?,?,?,?,?,?)',(i,'2026-08-13' if i%2 else '2026-08-14',rng.choice(locations),'black cat','14:15',rng.choice(locations)))
- con.executemany('INSERT INTO sightings VALUES(?,?,?,?,?,?)',[(201,'2026-08-14','Ruhuna Wala','white cat with brown spots','15:35','CS LAB'),(202,'2026-08-14','Ruhuna Wala','white cat with brown spots','16:10','Sandaluthalaya')])
- con.executemany('INSERT INTO bookings VALUES(?,?,?,?,?)',[('B-729','P-001','2026-08-14','Sandaluthalaya','16:30'),('B-301','P-002','2026-08-14','CS LAB','16:45'),('B-302','P-003','2026-08-14','Sandaluthalaya','17:00'),('B-303','P-002','2026-08-13','Sandaluthalaya','17:00')])
- con.executemany('INSERT INTO messages VALUES(?,?,?,?)',[('M-PAWS','B-729','Blue bench at Sandaluthalaya','The bench is empty. A brown-spotted cat left with a volunteer carrying a carrier. Camera clocks drift; compare verified sightings, not rumours. Check the campus response protocols before accusing anyone.'),('M-LAB','B-301','CS LAB cupboard','Only spare keyboards here.'),('M-TEA','B-302','Terrace entrance','Tea delivery scheduled. No cats reported.')])
- advanced_data(con)
- con.commit();con.close()
- os.replace(temporary,path)
+EDITION='3'
+TITLE='CSC101:Investigation'
 
 
-# Second edition: the terrace is a false ending, not the solution.
-LEVELS[5]['prompt'] = "Combine both branches to locate the helper's message. Return message_code, hiding_spot and explanation. Read the explanation: finding an empty bench is only the halfway point."
+def sql_task(id,title,points,story,prompt,solution,tables,explanation):
+    return dict(id=id,title=title,kind='sql',subject='SQL',points=points,story=story,prompt=prompt,solution=solution,tables=tables,
+                parents=[],hints=['Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.',explanation],explanation=explanation)
 
-def level(id, title, parents, points, tables, story, task, solution, hints, minutes):
- return dict(id=id, title=title, parents=parents, points=points, tables=tables,
-             story=story, prompt=task, solution=solution, hints=hints, minutes=minutes)
+def shell_task(id,title,kind,points,story,prompt,solution,commands=(),constructs=(),files=(),check_files=(),cwd=False,stdin='',explanation=''):
+    return dict(id=id,title=title,kind=kind,subject='Linux' if kind=='linux' else 'Shell',points=points,story=story,prompt=prompt,
+                solution=solution,tables=[],parents=[],commands=list(commands),constructs=list(constructs),files=list(files),check_files=list(check_files),check_cwd=cwd,stdin=stdin,
+                hints=['Use the terminal file list and the matching worked example in the field guide.',explanation or 'Build the command in small steps; inspect the output before saving it.'],explanation=explanation or 'Run the worked command from /campus and compare its output with the task.')
 
-LEVELS.extend([
- level('clocks','7 · CCTV: Cat Clock Verification',['final'],250,['camera_events','cameras'],
-       "Nimali admits that her fish buns attracted three cats. One is white with brown spots; another is a ginger menace called Professor Biscuit. Worse, every camera has its own idea of time. The terrace camera caught a volunteer, but which direction did our cat actually go?",
-       "Use protocol CLOCK to identify verified sightings of Gamage Malli after the empty-bench report. Return event_id, camera location and corrected_at, ordered by corrected_at then event_id. The protocol defines identity, time window, clock correction and verification rules.",
-       """SELECT e.event_id,c.location,datetime(e.recorded_at,printf('%+d seconds',-c.offset_seconds)) AS corrected_at
-FROM camera_events e JOIN cameras c ON c.camera_id=e.camera_id
-WHERE e.coat='white-brown' AND e.collar='blue' AND e.verified=1
-AND datetime(e.recorded_at,printf('%+d seconds',-c.offset_seconds)) BETWEEN '2026-08-14 16:40:00' AND '2026-08-14 17:10:00'
-ORDER BY corrected_at,e.event_id""",
-       ['Read protocols first. A positive camera offset means its recorded clock is ahead of real time.',"SQLite datetime(timestamp, printf('%+d seconds', -offset_seconds)) subtracts a variable offset; apply identity and verification filters before ordering."],8),
- level('revisions','8 · The rumour has nine lives',['final'],250,['bulletin_revisions'],
-       "Someone posted CATNAPPED!!! in the volunteer bulletin. Someone else corrected it to CAT NAPPED. The export contains every edit, including retractions. Your job is to reconstruct what the campus actually knew—not the loudest version.",
-       "Apply protocol BULLETIN. For each bulletin, select its latest revision at or before the cutoff, then discard retracted latest revisions. Return bulletin_id, revision_no, volunteer_code and destination for surviving bulletins about a cat carrier. Order by bulletin_id. Do not discard retractions before selecting the latest revision.",
-       """WITH ranked AS (
- SELECT *,ROW_NUMBER() OVER(PARTITION BY bulletin_id ORDER BY revision_no DESC) AS rn
- FROM bulletin_revisions WHERE edited_at<='2026-08-14 17:10:00'
-) SELECT bulletin_id,revision_no,volunteer_code,destination FROM ranked
-WHERE rn=1 AND status='active' AND subject='cat carrier' ORDER BY bulletin_id""",
-       ['Latest is per bulletin, not one maximum across the entire table. A retracted final version invalidates earlier active claims.', 'Use ROW_NUMBER() OVER (PARTITION BY bulletin_id ORDER BY revision_no DESC) in a CTE after applying the cutoff. Filter rn=1 and status afterwards.'],9),
- level('alibi','9 · Everybody has a meeting',['clocks','revisions'],300,['volunteers','duties'],
-       "Three volunteers have carriers. All insist they were extremely busy doing important committee things. A meeting titled Meeting About Future Meetings is not automatically an alibi. Only a verified duty overlapping the entire handoff interval rules someone out.",
-       "Apply protocol HANDOFF. Among carrier-trained volunteers, eliminate anyone whose verified duty covers the ENTIRE handoff interval. Return volunteer_code and name for remaining candidates, ordered by volunteer_code. Cancelled duties and duties that overlap only part of the interval do not eliminate a candidate.",
-       """SELECT volunteer_code,name FROM volunteers WHERE carrier_trained=1
-EXCEPT
-SELECT v.volunteer_code,v.name FROM volunteers v JOIN duties d ON d.volunteer_code=v.volunteer_code
-WHERE d.status='verified' AND d.starts_at<='2026-08-14 16:48:00' AND d.ends_at>='2026-08-14 16:52:00'
-ORDER BY volunteer_code""",
-       ['NOT EXISTS can express the absence of a qualifying alibi. Compare both endpoints of the protocol interval.', 'A duty covers the whole interval only if starts_at <= handoff start AND ends_at >= handoff end. Use only verified duties.'],8),
- level('supplies','10 · The purrfect emergency kit',['clocks','revisions'],350,['kit_requirements','kit_ledger'],
-       "The carrier trip may have been a rescue, not a kidnapping. Responsible cat couriers need every item on the welfare checklist. Some supplies were returned, and duplicate ledger lines make a simple COUNT dangerously convincing.",
-       "Apply protocol KIT. Find volunteers whose NET quantity (issues positive, returns negative) meets EVERY row in kit_requirements at the cutoff. Return volunteer_code and total_required_units (sum of minimum quantities, not the stock actually held), ordered by volunteer_code. Missing items count as zero; later transactions do not count.",
-       """WITH stock AS (SELECT volunteer_code,item,SUM(delta) AS qty FROM kit_ledger
-WHERE happened_at<='2026-08-14 16:45:00' GROUP BY volunteer_code,item),
-candidates AS (SELECT DISTINCT volunteer_code FROM kit_ledger)
-SELECT c.volunteer_code,(SELECT SUM(min_qty) FROM kit_requirements) AS total_required_units
-FROM candidates c WHERE NOT EXISTS (
- SELECT 1 FROM kit_requirements r WHERE COALESCE((SELECT s.qty FROM stock s
- WHERE s.volunteer_code=c.volunteer_code AND s.item=r.item),0)<r.min_qty)
-ORDER BY c.volunteer_code""",
-       ['Aggregate the signed ledger per volunteer and item before checking requirements. COUNT of ledger rows is not stock.', 'Use NOT EXISTS to reject any volunteer who has a missing or insufficient required item. COALESCE missing stock to zero.'],12),
- level('paths','11 · The carrier cannot climb stairs',['alibi','supplies'],400,['walkways','refuges'],
-       "The corrected cameras establish the handoff at Sandaluthalaya. The campus carrier has one broken wheel and a handwritten label: NO STAIRS, MACHAN. Reconstruct every legal short route; the shortest-looking line on a map may be unusable.",
-       "Apply protocol ROUTE. Enumerate directed, step-free, open paths from Sandaluthalaya to every welfare refuge, with no repeated location, at most 4 edges and total travel time at most 15 minutes. Return path_text, destination and minutes ordered by minutes then path_text. Include every qualifying path, not just the shortest. Path formatting is Location > Location.",
-       """WITH RECURSIVE routes(destination,path_text,visited,minutes,hops) AS (
- SELECT 'Sandaluthalaya','Sandaluthalaya','|Sandaluthalaya|',0,0
- UNION ALL
- SELECT w.destination,r.path_text||' > '||w.destination,r.visited||w.destination||'|',r.minutes+w.minutes,r.hops+1
- FROM routes r JOIN walkways w ON w.origin=r.destination
- WHERE w.is_open=1 AND w.step_free=1 AND r.hops<4 AND r.minutes+w.minutes<=15
- AND instr(r.visited,'|'||w.destination||'|')=0
-) SELECT path_text,destination,minutes FROM routes WHERE hops>0 AND destination IN
-(SELECT location FROM refuges) ORDER BY minutes,path_text""",
-       ['A recursive CTE carries current location, accumulated time, hop count and visited locations. Walkways are directed.', 'Build paths with UNION ALL; reject closed/stair edges, repeated nodes and routes exceeding either limit. The guide has a complete unrelated graph example.'],14),
- level('reunion','12 · Operation: bring the lecturer home',['paths'],500,['volunteers','duties','kit_ledger','kit_requirements','bulletin_revisions','walkways','refuges'],
-       "Now assemble the whole case. A current bulletin identifies a courier and a refuge, but only one claim survives the alibi, kit and accessibility checks. Find where Gamage Malli could actually have arrived while the refuge was staffed. He is safe; your SQL must prove where.",
-       "Return volunteer_code, volunteer name, refuge location, earliest_arrival and reunion_note for the unique valid rescue. Combine HANDOFF, KIT, BULLETIN and ROUTE protocols: the courier has carrier training, no full verified handoff alibi, a complete kit at cutoff, and an active latest cat-carrier bulletin naming that refuge. Travel begins at handoff END. A legal route must arrive within the refuge's inclusive staffed interval. If multiple legal routes qualify, use earliest arrival. Order by volunteer_code, location.",
-       """WITH RECURSIVE
-latest AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY bulletin_id ORDER BY revision_no DESC) rn
- FROM bulletin_revisions WHERE edited_at<='2026-08-14 17:10:00'),
-stock AS (SELECT volunteer_code,item,SUM(delta) qty FROM kit_ledger
- WHERE happened_at<='2026-08-14 16:45:00' GROUP BY volunteer_code,item),
-routes(location,visited,minutes,hops) AS (
- SELECT 'Sandaluthalaya','|Sandaluthalaya|',0,0 UNION ALL
- SELECT w.destination,r.visited||w.destination||'|',r.minutes+w.minutes,r.hops+1
- FROM routes r JOIN walkways w ON w.origin=r.location
- WHERE w.is_open=1 AND w.step_free=1 AND r.hops<4 AND r.minutes+w.minutes<=15
- AND instr(r.visited,'|'||w.destination||'|')=0)
-SELECT v.volunteer_code,v.name,f.location,
-MIN(datetime('2026-08-14 16:52:00',printf('+%d minutes',r.minutes))) earliest_arrival,f.reunion_note
-FROM volunteers v JOIN latest b ON b.volunteer_code=v.volunteer_code
-JOIN refuges f ON f.location=b.destination JOIN routes r ON r.location=f.location
-WHERE v.carrier_trained=1 AND b.rn=1 AND b.status='active' AND b.subject='cat carrier'
-AND NOT EXISTS (SELECT 1 FROM duties d WHERE d.volunteer_code=v.volunteer_code AND d.status='verified'
- AND d.starts_at<='2026-08-14 16:48:00' AND d.ends_at>='2026-08-14 16:52:00')
-AND NOT EXISTS (SELECT 1 FROM kit_requirements k WHERE COALESCE((SELECT s.qty FROM stock s
- WHERE s.volunteer_code=v.volunteer_code AND s.item=k.item),0)<k.min_qty)
-AND datetime('2026-08-14 16:52:00',printf('+%d minutes',r.minutes)) BETWEEN f.staffed_from AND f.staffed_until
-GROUP BY v.volunteer_code,v.name,f.location,f.reunion_note ORDER BY v.volunteer_code,f.location""",
-       ['Build reusable CTEs for latest bulletins, net kit stock and legal routes. Join their results only after applying their own rules.', 'Eliminate alibis and incomplete kits with NOT EXISTS. Compute each arrival from 16:52, apply staffed-window bounds, then MIN the remaining arrivals per courier/refuge.'],16)
-])
-
-for l in LEVELS[:6]:
- l.setdefault('story', 'Act I: reconstruct Gamage Malli’s afternoon. Keep your evidence; the terrace is only one stop in a much longer campus adventure.')
- l.setdefault('minutes', 3)
-
-def advanced_data(c):
- c.executescript("""
- CREATE TABLE protocols(code TEXT PRIMARY KEY,rule TEXT);
- CREATE TABLE cameras(camera_id TEXT PRIMARY KEY,location TEXT,offset_seconds INTEGER);
- CREATE TABLE camera_events(event_id INTEGER PRIMARY KEY,camera_id TEXT,recorded_at TEXT,coat TEXT,collar TEXT,verified INTEGER);
- CREATE TABLE bulletin_revisions(bulletin_id TEXT,revision_no INTEGER,edited_at TEXT,status TEXT,subject TEXT,volunteer_code TEXT,destination TEXT,PRIMARY KEY(bulletin_id,revision_no));
- CREATE TABLE volunteers(volunteer_code TEXT PRIMARY KEY,name TEXT,carrier_trained INTEGER);
- CREATE TABLE duties(duty_id INTEGER PRIMARY KEY,volunteer_code TEXT,starts_at TEXT,ends_at TEXT,status TEXT);
- CREATE TABLE kit_requirements(item TEXT PRIMARY KEY,min_qty INTEGER);
- CREATE TABLE kit_ledger(entry_id INTEGER PRIMARY KEY,volunteer_code TEXT,item TEXT,delta INTEGER,happened_at TEXT);
- CREATE TABLE walkways(edge_id INTEGER PRIMARY KEY,origin TEXT,destination TEXT,minutes INTEGER,is_open INTEGER,step_free INTEGER);
- CREATE TABLE refuges(location TEXT PRIMARY KEY,staffed_from TEXT,staffed_until TEXT,reunion_note TEXT);
- """)
- c.executemany('INSERT INTO protocols VALUES(?,?)',[
- ('CLOCK','Gamage Malli wears a blue collar; camera coat label white-brown. Only verified=1 evidence counts. Real timestamp = recorded_at minus cameras.offset_seconds. Include real times from 2026-08-14 16:40:00 through 17:10:00 inclusive.'),
- ('BULLETIN','Cutoff 2026-08-14 17:10:00 inclusive. Among revisions at/before cutoff, greatest revision_no is authoritative per bulletin. Retracted latest revisions erase earlier claims. Use active cat carrier bulletins only.'),
- ('HANDOFF','Carrier handoff occupies 2026-08-14 16:48:00 through 16:52:00 inclusive. Eliminate a carrier-trained volunteer only if one verified duty covers that entire interval. Partial overlaps and cancelled duties do not count. Departure is 16:52:00.'),
- ('KIT','Complete kit means net SUM(delta) per item at/before 2026-08-14 16:45:00 meets every kit_requirements.min_qty. Returns are negative. Treat missing stock as zero. Count every ledger entry once.'),
- ('ROUTE','Use directed walkways. is_open=1 AND step_free=1. Start Sandaluthalaya. No repeated locations. Up to 4 edges, total minutes <=15. Refuge locations are listed in refuges; those are the only destinations eligible for rescue. Arrival must lie inside inclusive staffed interval. These are fictional game routes, not campus navigation advice.')])
- c.executemany('INSERT INTO cameras VALUES(?,?,?)',[('C-T','Sandaluthalaya',120),('C-L','Main Library',-90),('C-C','Students Canteen',60)])
- events=[(1,'C-T','2026-08-14 16:50:00','white-brown','blue',1),(2,'C-L','2026-08-14 17:04:30','white-brown','blue',1),(3,'C-C','2026-08-14 17:00:00','white-brown','red',1),(4,'C-T','2026-08-14 16:51:00','white-brown','blue',0),(5,'C-L','2026-08-14 16:37:30','white-brown','blue',1)]
- rng=random.Random(2026)
- for i in range(6,1206): events.append((i,rng.choice(['C-T','C-L','C-C']),f'2026-08-{rng.choice([12,13]):02} 16:50:00',rng.choice(['ginger','white-brown','black']),'blue',i%2))
- c.executemany('INSERT INTO camera_events VALUES(?,?,?,?,?,?)',events)
- c.executemany('INSERT INTO volunteers VALUES(?,?,?)',[(f'V-{i:02}',name,int(i!=6)) for i,name in enumerate(['', 'Dulani Wickrama','Sahan Madushanka','Isuri Fernando','Ravindu Perera','Amaya Silva','Bimal Dias']) if i])
- c.executemany('INSERT INTO duties VALUES(?,?,?,?,?)',[(1,'V-01','2026-08-14 16:00:00','2026-08-14 17:00:00','verified'),(2,'V-02','2026-08-14 16:48:00','2026-08-14 16:50:00','verified'),(3,'V-03','2026-08-14 16:30:00','2026-08-14 17:00:00','cancelled'),(4,'V-04','2026-08-14 16:48:00','2026-08-14 16:52:00','verified'),(5,'V-05','2026-08-14 17:10:00','2026-08-14 18:00:00','verified')])
- c.executemany('INSERT INTO kit_requirements VALUES(?,?)',[('water',2),('towel',1),('carrier',1)])
- ledger=[]
- def entry(v,item,delta,t='2026-08-14 16:30:00'):ledger.append((len(ledger)+1,v,item,delta,t))
- for v in ['V-01','V-02','V-03','V-04','V-05','V-06']:
-  for item,qty in [('water',2),('towel',1),('carrier',1)]:entry(v,item,qty)
- entry('V-02','water',-1);entry('V-02','water',1,'2026-08-14 16:46:00')
- entry('V-05','carrier',-1)
- entry('V-03','water',1);entry('V-03','water',-1)
- c.executemany('INSERT INTO kit_ledger VALUES(?,?,?,?,?)',ledger)
- revisions=[('B1',1,'16:30:00','active','V-01','Main Library'),('B1',2,'16:55:00','retracted','V-01','Main Library'),('B2',1,'16:40:00','active','V-02','Students Canteen'),('B3',1,'16:45:00','active','V-03','Students Canteen'),('B3',2,'17:05:00','active','V-03','Main Library'),('B3',3,'17:15:00','active','V-03','CS LAB'),('B4',1,'16:35:00','active','V-04','Main Library'),('B5',1,'17:10:00','active','V-05','CS LAB'),('B6',1,'16:42:00','active','V-06','Main Library')]
- c.executemany('INSERT INTO bulletin_revisions VALUES(?,?,?,?,?,?,?)',[(b,n,'2026-08-14 '+t,status,'cat carrier',v,dest) for b,n,t,status,v,dest in revisions])
- edges=[('Sandaluthalaya','Ruhuna Wala',4,1,1),('Ruhuna Wala','Main Library',6,1,1),('Sandaluthalaya','Main Library',3,1,0),('Sandaluthalaya','CS LAB',7,1,1),('CS LAB','Main Library',5,1,1),('Ruhuna Wala','Students Canteen',5,1,1),('CS LAB','Students Canteen',2,0,1),('Main Library','Sandaluthalaya',2,1,1),('Students Canteen','Main Library',4,1,1),('Main Library','CS LAB',3,1,1)]
- c.executemany('INSERT INTO walkways VALUES(?,?,?,?,?,?)',[(i,*e) for i,e in enumerate(edges,1)])
- c.executemany('INSERT INTO refuges VALUES(?,?,?,?)',[
- ('Main Library','2026-08-14 17:03:00','2026-08-14 17:08:00','Gamage Malli is safe beside the library welfare desk. Isuri moved him out of the rain. He slept through the entire search and now demands a lecture attendance certificate.'),
- ('Students Canteen','2026-08-14 16:00:00','2026-08-14 17:30:00','The ginger cat here is Professor Biscuit, not Gamage Malli.'),
- ('CS LAB','2026-08-14 16:00:00','2026-08-14 17:30:00','A toy cat is guarding a keyboard. Wrong lecturer.')])
-
-
-FIRST_ACT_STORIES = [
- "Five minutes before CSC101, the microphone works, the projector works, and the university's least qualified guest lecturer has vanished. Gamage Malli normally strolls onto the CS Auditorium stage like he is about to explain normalization. Today, nothing. CSSC has opened an incident file. First establish which report actually concerns our white-and-brown friend; the campus loses many things, especially umbrellas.",
- "The first witness is certain Gamage Malli headed toward Ruhuna Wala. Unfortunately, the statement archive also contains enthusiastic accounts of suspicious leaves and unidentified bags. Follow the witness attached to the incident, rather than picking the most dramatic testimony. The cat was walking voluntarily. So far, the only proven crime is missing the opening ceremony.",
- "Meanwhile, a volunteer remembers fish buns. This is valuable intelligence: Gamage Malli has never respected a timetable when a snack timetable was available. Investigate today's purchases, combining repeat purchases by the same person. A large order yesterday does not establish who had snacks this afternoon. Two people may have enough buns; resist announcing an arrest based on pastry ownership alone.",
- "At Ruhuna Wala, students saw a white cat with brown spots taking the scenic route. He apparently inspected the CS LAB before heading uphill. Sightings are useful only when they match both the date and the cat. Put them in order and keep the final destination for later. The search party has already spent ten minutes following a black cat who is delighted with the attention.",
- "The snack trail leads into room bookings. A buyer with fish buns also reserved Sandaluthalaya late that afternoon. That looks convincing—but a booking is permission to be somewhere, not proof of what happened there. Identify the overlap and preserve the booking reference. You will need it to retrieve the right message rather than someone's tea delivery instructions.",
- "The search party reaches the blue bench. No cat. No ransom note. Just one very defensive volunteer insisting that several cats answered to 'Malli'. The message attached to the booking records what happened next. This is the first big turn in the case: following the buns has found a handoff, not a hiding place. The second act starts with noisy camera clocks and a bulletin that cannot make up its mind."
+TRYOUT_LEVELS=[
+ sql_task('t-sql-01','A warm-up report',50,'Before CSC101, CSSC runs a tiny rehearsal. Malli is safe and inspecting the registration desk. Find the practice report to learn how evidence appears.',
+          'Return report_id and location for the report whose category is practice. Order by report_id.',"SELECT report_id,location FROM reports WHERE category='practice' ORDER BY report_id",['reports'],'SELECT chooses the columns; WHERE keeps the practice report. ORDER BY makes the answer deterministic.'),
+ sql_task('t-sql-02','Know the helpers',50,'Two volunteers are setting out chairs while Malli tests every seat. Learn how to filter a list without reading the entire database.',
+          'Return person_id and name for people with role volunteer, ordered by person_id.',"SELECT person_id,name FROM people WHERE role='volunteer' ORDER BY person_id",['people'],'Filter role with a quoted text value, and order the two requested columns by person_id.'),
+ sql_task('t-sql-03','Count the snacks',50,'The rehearsal budget has a very serious fish-bun line item. One purchase row can represent several buns.',
+          'Return one column named total containing the SUM of quantity for item fish bun.',"SELECT SUM(quantity) AS total FROM purchases WHERE item='fish bun'",['purchases'],'SUM totals quantities. COUNT would count purchase records instead of buns.'),
+ sql_task('t-sql-04','A friendly join',75,'The rehearsal cat sighting stores a person ID. The people table stores the name. Connect them to learn the final SQL control.',
+          'For sighting_id 1, return the person name and sighting location in that order.',"SELECT p.name,s.location FROM sightings s JOIN people p ON p.person_id=s.person_id WHERE s.sighting_id=1",['sightings','people'],'JOIN connects matching person_id values. Aliases make the column ownership clear.'),
+ shell_task('t-linux-01','Where am I?','linux',50,'This is a classroom terminal with campus files. It cannot read your computer or the host server. Start by learning where commands run.',
+            'Print the current working directory using pwd. The starting directory is /campus.','pwd',['pwd'],explanation='pwd prints the current directory; each fresh task starts at /campus.'),
+ shell_task('t-linux-02','Open the rehearsal note','linux',50,'Malli has not eaten the welcome note. The Linux file reader can show it without any SQL.',
+            'Print the full contents of evidence/welcome.txt.','cat evidence/welcome.txt',['cat'],files=['evidence/welcome.txt'],explanation='cat displays a text file. Relative paths start from the current directory.'),
+ shell_task('t-linux-03','Find the cat line','linux',50,'The rehearsal log mixes helpful cat sightings with an umbrella report. Keep only the line mentioning Malli.',
+            'Print the lines containing Malli from evidence/sightings.log.','grep Malli evidence/sightings.log',['grep'],files=['evidence/sightings.log'],explanation='grep keeps matching lines. Matching is case-sensitive unless -i is used.'),
+ shell_task('t-linux-04','Count a short list','linux',50,'Three helpers signed the rehearsal attendance sheet. Count lines without typing a number yourself.',
+            'Pipe evidence/helpers.txt into wc -l and print only the count (no filename).','cat evidence/helpers.txt | wc -l',['wc'],constructs=['pipe'],files=['evidence/helpers.txt'],explanation='cat sends file content down the pipe. wc -l counts newline characters; piped input does not add a filename.'),
+ shell_task('t-shell-01','Your detective badge','shell',50,'A variable can hold the name on a temporary detective badge. No real name is needed in this exercise.',
+            'Set badge to Rookie, then print Investigator: Rookie using echo.','badge=Rookie\necho "Investigator: $badge"',['echo'],['assignment'],explanation='Assignments have no spaces around =. Double quotes allow $badge to expand.'),
+ shell_task('t-shell-02','Save a note','shell',50,'Evidence is read-only, but /campus/work belongs to your task. Save a scratch note there.',
+            'Write Malli is safe followed by a newline to /campus/work/note.txt. Produce no terminal output.','echo "Malli is safe" > /campus/work/note.txt',['echo'],['redirect'],check_files=['/campus/work/note.txt'],explanation='> writes output to a file instead of displaying it. Use /campus/work for scratch output.'),
+ shell_task('t-shell-03','Call the search party','shell',75,'A short loop can call two teams in order. This is practice; the only missing item is a biscuit.',
+            'Use a for loop to print Team A and Team B on separate lines, in that order.','for team in A B; do\n echo "Team $team"\ndone',['echo'],['for'],explanation='for assigns each value to the variable and repeats the body. End the block with done.'),
+ shell_task('t-shell-04','Check the welcome file','shell',75,'Use a simple file test to decide whether the welcome note exists. You have now tried the site’s three subjects.',
+            'Use if with a -f file test. Print READY if evidence/welcome.txt exists, otherwise print MISSING.','if [ -f evidence/welcome.txt ]; then\n echo READY\nelse\n echo MISSING\nfi',['[','echo'],['if'],explanation='[ -f path ] tests for a regular file. Spaces around [ and ] matter; finish an if block with fi.'),
 ]
-for entry, story in zip(LEVELS, FIRST_ACT_STORIES):
- entry['story'] = story
+
+COMPETITION_LEVELS=[
+ sql_task('c-sql-01','The guest lecturer vanishes',75,'Act I — The empty stage. The projector is ready, but Gamage Malli has missed his ceremonial stage walk. CSSC opens a missing-cat report. Other reports concern umbrellas and a stolen sandwich.',
+          'Find reports on 2026-08-14 with category missing cat. Return report_id, location and description, ordered by report_id.',"SELECT report_id,location,description FROM reports WHERE day='2026-08-14' AND category='missing cat' ORDER BY report_id",['reports'],'Combine the date and category using AND. Do not select the rehearsal or lost-property report.'),
+ sql_task('c-sql-02','Only our white-and-brown friend',75,'Act I — Several campus cats answered to Malli. The sighting log contains a black cat, a ginger cat and our wandering lecturer. Match the description rather than the nearest cat.',
+          'Return distinct locations where cat_description is white with brown spots and confidence is confirmed. Order by location.',"SELECT DISTINCT location FROM sightings WHERE cat_description='white with brown spots' AND confidence='confirmed' ORDER BY location",['sightings'],'DISTINCT removes repeated locations after the description and confidence filters.'),
+ sql_task('c-sql-03','Who saw the theatre entrance?',100,'Act I — Ruhuna Wala has more witnesses than seats today. A person ID is a lead, not a name. Connect the sighting and volunteer records.',
+          'For confirmed sightings at Ruhuna Wala, return person name and seen_at, ordered by seen_at then name.',"SELECT p.name,s.seen_at FROM sightings s JOIN people p ON p.person_id=s.person_id WHERE s.location='Ruhuna Wala' AND s.confidence='confirmed' ORDER BY s.seen_at,p.name",['sightings','people'],'Join people to sightings by person_id, then filter location and confidence.'),
+ sql_task('c-sql-04','Follow the fish buns',100,'Act II — The snack desk. Someone heard a bag rustle and suddenly remembered seeing a cat. Count quantities across repeat purchases; cancelled payments are not food in hand.',
+          'For paid fish-bun purchases, return person_id and total quantity for buyers with at least 3 buns. Order by person_id.',"SELECT person_id,SUM(quantity) AS total FROM purchases WHERE item='fish bun' AND paid=1 GROUP BY person_id HAVING SUM(quantity)>=3 ORDER BY person_id",['purchases'],'WHERE filters paid fish buns before GROUP BY; HAVING filters each buyer’s SUM.'),
+ sql_task('c-sql-05','The terrace reservation',100,'Act II — Someone booked Sandaluthalaya for a perfectly ordinary snack break. A cancelled reservation should not place a volunteer at the scene.',
+          'Return the name and booking_id for uncancelled Sandaluthalaya bookings starting at or after 16:00. Order by booking_id.',"SELECT p.name,b.booking_id FROM bookings b JOIN people p ON p.person_id=b.person_id WHERE b.location='Sandaluthalaya' AND b.starts_at>='16:00' AND b.cancelled=0 ORDER BY b.booking_id",['people','bookings'],'Times are zero-padded HH:MM. Filter cancelled=0 as well as destination and time.'),
+ sql_task('c-sql-06','Messages with a handle',100,'Act III — The empty blue bench. Malli has moved again, and a message mentions a carrier. The word must appear in the message body, not merely its subject.',
+          'Return message_id and body for messages whose body contains carrier, ordered by message_id.',"SELECT message_id,body FROM messages WHERE body LIKE '%carrier%' ORDER BY message_id",['messages'],'LIKE with % on both sides finds the word anywhere in the body.'),
+ sql_task('c-sql-07','Who has no snack alibi?',125,'Act III — Not every volunteer visited the snack desk. Check absence carefully: a left join can preserve people with no matching purchase.',
+          'Return person_id and name for volunteers with no purchase record at all. Order by person_id.',"SELECT p.person_id,p.name FROM people p LEFT JOIN purchases b ON b.person_id=p.person_id WHERE p.role='volunteer' AND b.purchase_id IS NULL ORDER BY p.person_id",['people','purchases'],'Use LEFT JOIN and test the joined purchase primary key IS NULL, not = NULL.'),
+ sql_task('c-sql-08','Count delivered water',125,'Act IV — A sensible rescue. Water deliveries went to several places. Pending and returned deliveries should not inflate the welfare supplies.',
+          'For delivered water only, return destination and SUM(quantity), ordered by destination.',"SELECT destination,SUM(quantity) AS total FROM deliveries WHERE status='delivered' AND item='water' GROUP BY destination ORDER BY destination",['deliveries'],'Filter item and status before summing by destination.'),
+ sql_task('c-sql-09','Two independent leads',125,'Act IV — A witness at the terrace and a carrier booking should point to the same person. Find the intersection; neither clue alone proves the rescue.',
+          'Return person_id values present in confirmed Sandaluthalaya sightings AND uncancelled bookings whose purpose is carrier. Order by person_id.',"SELECT person_id FROM sightings WHERE location='Sandaluthalaya' AND confidence='confirmed' INTERSECT SELECT person_id FROM bookings WHERE purpose='carrier' AND cancelled=0 ORDER BY person_id",['sightings','bookings'],'INTERSECT retains IDs in both result sets. Each SELECT returns one compatible column.'),
+ sql_task('c-sql-10','The unfinished delivery',125,'Act IV — One volunteer appears in the delivery roster but has never completed a delivery. A pending job is not a completed one.',
+          'Return person_id and name for volunteers with no delivered delivery. Order by person_id. Volunteers with no delivery records also qualify.',"SELECT p.person_id,p.name FROM people p WHERE p.role='volunteer' AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.person_id=p.person_id AND d.status='delivered') ORDER BY p.person_id",['people','deliveries'],'NOT EXISTS checks for the absence of a matching delivered row and includes people with no deliveries.'),
+ sql_task('c-sql-11','The smallest useful order',150,'Act V — The welfare desk needs two towels. Find the smallest completed towel delivery that meets that simple requirement. There is no graph search or universal kit proof.',
+          'Among delivered towel deliveries with quantity at least 2, return delivery_id, destination and quantity. Choose the smallest quantity, breaking ties by delivery_id. Return one row.',"SELECT delivery_id,destination,quantity FROM deliveries WHERE item='towel' AND status='delivered' AND quantity>=2 ORDER BY quantity,delivery_id LIMIT 1",['deliveries'],'Filter eligibility, ORDER BY the quantity and tie-break ID, then LIMIT 1.'),
+ sql_task('c-sql-12','The welfare desk receipt',150,'Act V — Bring the lecturer home. A current message confirms that Malli was moved out of the rain. Connect the messenger to the receipt; the cat is safe and demanding an attendance certificate.',
+          'For subject reunion, return the messenger’s name and message body, ordered by message_id.',"SELECT p.name,m.body FROM messages m JOIN people p ON p.person_id=m.person_id WHERE m.subject='reunion' ORDER BY m.message_id",['people','messages'],'A final two-table join connects the reunion message to the volunteer. Full completion is optional; every solved case earns points.'),
+]
+
+LINUX_SPECS=[
+ ('Locate the search desk','Print the current directory with pwd.','pwd',['pwd'],[],[],[],True),
+ ('Inventory the evidence','List entries of /campus/evidence with ls, one per line in the terminal’s default format.','ls evidence',['ls'],[],[],[],False),
+ ('Enter the evidence room','Change directory to /campus/evidence and print the new directory.','cd evidence\npwd',['cd','pwd'],[],[],[],True),
+ ('Read the weather memo','Print the complete contents of evidence/weather.txt.','cat evidence/weather.txt',['cat'],[],['evidence/weather.txt'],[],False),
+ ('First three timeline entries','Print the first 3 lines of evidence/timeline.txt.','head -n 3 evidence/timeline.txt',['head'],[],['evidence/timeline.txt'],[],False),
+ ('The latest update','Print the final 2 lines of evidence/timeline.txt.','tail -n 2 evidence/timeline.txt',['tail'],[],['evidence/timeline.txt'],[],False),
+ ('Search the sighting log','Print matching lines with line numbers for Malli in evidence/sightings.log.','grep -n Malli evidence/sightings.log',['grep'],[],['evidence/sightings.log'],[],False),
+ ('Find every log file','Use find to list all regular *.log files beneath evidence. Sort the resulting relative paths.','find evidence -type f -name "*.log" | sort',['find','sort'],['pipe'],[],[],False),
+ ('One helper, one name','Print the unique helper names from evidence/helpers.txt in alphabetical order.','sort evidence/helpers.txt | uniq',['sort','uniq'],['pipe'],['evidence/helpers.txt'],[],False),
+ ('Count the library leads','Count the lines containing Library in evidence/sightings.log. Print only the number, no filename.','grep Library evidence/sightings.log | wc -l',['grep','wc'],['pipe'],['evidence/sightings.log'],[],False),
+ ('Shortest walking estimate','Print the smallest number from evidence/walk_minutes.txt using a numeric sort and a one-line head.','sort -n evidence/walk_minutes.txt | head -n 1',['sort','head'],['pipe'],['evidence/walk_minutes.txt'],[],False),
+ ('Who keeps reporting carriers?','Print the lines containing carrier (case-insensitive) in evidence/carriers.log, sorted, with adjacent duplicate counts. Preserve original letter case.','grep -i carrier evidence/carriers.log | sort | uniq -c',['grep','sort','uniq'],['pipe'],['evidence/carriers.log'],[],False),
+]
+LINUX_STORIES=[
+ 'Act I — The digital search desk starts in /campus. Establish your location before chasing a relative path.',
+ 'Act I — The incident export contains small text files, not a live operating system. Inventory the available evidence.',
+ 'Act I — A witness says the note is “in evidence”. Directory navigation is part of finding the right file.',
+ 'Act II — Rain changes a cat’s plans. The weather memo explains why an otherwise suspicious carrier trip could be helpful.',
+ 'Act II — The earliest events establish when Malli left the stage. Read just the beginning of the timeline.',
+ 'Act III — The search party reached an empty bench. The final updates record where the rescue went next.',
+ 'Act III — The log mixes Malli, other cats and unrelated umbrellas. Keep useful lines and their references.',
+ 'Act III — An archive clerk hid another log in a subdirectory. Search paths instead of guessing filenames.',
+ 'Act IV — Helpers signed in twice after going back for tea. Deduplicate names without losing anyone.',
+ 'Act IV — Count actual library leads before dispatching the entire search party to the wrong building.',
+ 'Act IV — Walking estimates include a slower detour. Numeric ordering is different from alphabetic ordering.',
+ 'Act V — Repeated carrier reports are not independent witnesses. Count duplicate lines to see what was repeated.',
+]
+for i,spec in enumerate(LINUX_SPECS,1):
+    title,prompt,solution,commands,constructs,files,check_files,cwd=spec
+    COMPETITION_LEVELS.append(shell_task(f'c-linux-{i:02}',title,'linux',75 if i<=4 else 100 if i<=8 else 125,LINUX_STORIES[i-1],prompt,solution,commands,constructs,files,check_files,cwd,explanation='Use '+', '.join(commands)+' as shown in the guide; preserve the requested order, line counts and output format.'))
+
+SCRIPT_SPECS=[
+ ('The search badge','Set cat to Gamage Malli and print Searching for Gamage Malli.','cat="Gamage Malli"\necho "Searching for $cat"',['echo'],['assignment'],[],[],''),
+ ('Radio check','Read one line into location from the input panel. Print Dispatch: followed by that value. Test input is Main Library.','read location\necho "Dispatch: $location"',['read','echo'],[],[],[],'Main Library\n'),
+ ('Make the scratch desk','Create /campus/work/search and print that path after changing into it.','mkdir /campus/work/search\ncd /campus/work/search\npwd',['mkdir','cd','pwd'],[],[],[],''),
+ ('Save a filtered lead','Write all Malli lines from evidence/sightings.log into /campus/work/malli.log. Do not print terminal output.','grep Malli evidence/sightings.log > /campus/work/malli.log',['grep'],['redirect'],['evidence/sightings.log'],['/campus/work/malli.log'],''),
+ ('Append a safe arrival','Write Stage and then Library as two lines in /campus/work/route.txt using > then >>. Print no terminal output.','echo Stage > /campus/work/route.txt\necho Library >> /campus/work/route.txt',['echo'],['redirect'],[],['/campus/work/route.txt'],''),
+ ('Call three search teams','Use a for loop to print Search CS, Search Wala and Search Library on separate lines in that order.','for place in CS Wala Library; do\n echo "Search $place"\ndone',['echo'],['for'],[],[],''),
+ ('Carry the briefing safely','Copy evidence/weather.txt to /campus/work/brief.txt, then rename the scratch copy to /campus/work/weather-copy.txt. Print no output; leave no brief.txt.','cp evidence/weather.txt /campus/work/brief.txt\nmv /campus/work/brief.txt /campus/work/weather-copy.txt',['cp','mv'],[],['evidence/weather.txt'],['/campus/work/weather-copy.txt','/campus/work/brief.txt'],''),
+ ('Check the rescue note','If evidence/reunion.txt is a regular file, print RESCUE CONFIRMED; otherwise print KEEP SEARCHING. Use an if block and -f.','if [ -f evidence/reunion.txt ]; then\n echo "RESCUE CONFIRMED"\nelse\n echo "KEEP SEARCHING"\nfi',['[','echo'],['if'],[],[],''),
+ ('Enough names for a team?','Read evidence/helpers.txt with wc -l through input redirection into variable count using command substitution. If count is at least 3 print TEAM READY; otherwise print NEED HELP.','count=$(wc -l < evidence/helpers.txt)\nif [ "$count" -ge 3 ]; then\n echo "TEAM READY"\nelse\n echo "NEED HELP"\nfi',['wc','[','echo'],['assignment','substitution','input_redirect','if'],['evidence/helpers.txt'],[],''),
+ ('A three-step radio countdown','Use a while loop and integer arithmetic to print 3, 2, 1 on separate lines. Stop before zero.','n=3\nwhile [ "$n" -gt 0 ]; do\n echo "$n"\n n=$((n-1))\ndone',['[','echo'],['while','arithmetic'],[],[],''),
+ ('Read every witness note','Use a for loop over evidence/notes/*.txt. Print each note’s contents in alphabetical filename order.','for note in evidence/notes/*.txt; do\n cat "$note"\ndone',['cat'],['for'],['evidence/notes/a.txt','evidence/notes/b.txt'],[],''),
+ ('The final dispatch file','Read one location from the input panel. If it equals Main Library, save MALLI SAFE there to /campus/work/dispatch.txt; otherwise save VERIFY LOCATION. Substitute the actual input for there: expected line is MALLI SAFE Main Library. Print no terminal output.','read destination\nif [ "$destination" = "Main Library" ]; then\n echo "MALLI SAFE $destination" > /campus/work/dispatch.txt\nelse\n echo "VERIFY LOCATION" > /campus/work/dispatch.txt\nfi',['read','[','echo'],['if','redirect'],[],['/campus/work/dispatch.txt'],'Main Library\n'),
+]
+for i,spec in enumerate(SCRIPT_SPECS,1):
+    title,prompt,solution,commands,constructs,files,check_files,stdin=spec
+    story=('Act I — Assemble the search party. ' if i<=3 else 'Act II — Preserve the evidence. ' if i<=6 else 'Act IV — Check the rescue plan. ' if i<=9 else 'Act V — Bring our lecturer home. ')+[
+      'Malli’s name belongs in a variable, not repeated in every command.', 'The search desk must handle a message supplied at run time.', 'Keep working files separate from the original evidence.',
+      'A saved log lets the next volunteer verify the same lines.', 'Two scratch notes can form a tiny route without editing evidence.', 'A small loop calls each team without three copied commands.',
+      'Preserve the source memo and give the working copy a clear name.', 'A file check stops a missing note becoming a false confirmation.', 'Use a line count in a simple decision; no advanced text processing is required.',
+      'A bounded countdown is enough scripting for the radio check.', 'A wildcard can collect two witness notes in one repeatable script.', 'The rescue ends with a checked dispatch, a dry cat, and one very sleepy guest lecturer.'
+    ][i-1]
+    COMPETITION_LEVELS.append(shell_task(f'c-shell-{i:02}',title,'shell',75 if i<=3 else 100 if i<=6 else 125 if i<=9 else 150,story,prompt,solution,commands,constructs,files,check_files,False,stdin,explanation='Use the guide’s '+(', '.join(constructs) or ', '.join(commands))+' example. Run small parts first, then submit the complete script from /campus.'))
+
+GAMES={
+ 'tryout':dict(id='tryout',name='Tryout: The Rehearsal',description='Malli is safe. Learn the map, editor and terminal with short guided exercises.',levels=TRYOUT_LEVELS,timed=False),
+ 'competition':dict(id='competition',name=TITLE,description='Find Gamage Malli through independent SQL, Linux and shell evidence trails. Highest score wins; no finish is required.',levels=COMPETITION_LEVELS,timed=True),
+}
+LEVELS=COMPETITION_LEVELS
+
+# The map connects narrative leads without making any subject a compulsory gate.
+for game in GAMES.values():
+    rows=4 if game['id']=='tryout' else 12
+    for lane,subject in enumerate(('SQL','Linux','Shell')):
+        group=[level for level in game['levels'] if level['subject']==subject]
+        for index,level in enumerate(group):
+            level['map']={'x':170+lane*330,'y':100+index*115}
+            level['leads']=[group[index-1]['id']] if index else []
+            level['short_title']=level['title']
+    game['map_height']=max(600,rows*115+130)
+    game['max_points']=sum(l['points'] for l in game['levels'])
+
+
+def evidence_files(game):
+    if game=='tryout':
+        return {'evidence/welcome.txt':'Welcome, investigator. Malli is safe at the registration desk.\n',
+                'evidence/sightings.log':'09:00 Malli inspected the stage\n09:05 umbrella found\n',
+                'evidence/helpers.txt':'Amaya\nBimal\nChathuri\n',
+                'evidence/notes/rehearsal.txt':'This is a friendly practice story.\n'}
+    return {
+      'evidence/briefing.txt':'CSC101:Investigation\nWhite cat, brown spots: Gamage Malli.\nAll tasks are optional scoring opportunities.\n',
+      'evidence/weather.txt':'16:20 Rain reached Sandaluthalaya.\nA volunteer moved Malli in a carrier to keep him dry.\n',
+      'evidence/timeline.txt':'15:00 Malli visited CS Auditorium\n15:15 Fish buns reached the canteen\n15:35 Malli passed Ruhuna Wala\n16:10 Malli reached Sandaluthalaya\n16:20 Rain started\n16:35 Malli arrived at Main Library\n16:40 Welfare desk confirmed a safe cat\n',
+      'evidence/sightings.log':'15:00 Malli CS Auditorium\n15:10 black cat CS LAB\n15:35 Malli Ruhuna Wala\n16:10 Malli Sandaluthalaya\n16:35 Malli Main Library\n16:40 umbrella Main Library\n',
+      'evidence/helpers.txt':'Nimali\nIsuri\nKasun\nNimali\nIsuri\n',
+      'evidence/walk_minutes.txt':'12\n4\n8\n10\n',
+      'evidence/carriers.log':'Isuri carrier Library\nKasun bag Wala\nIsuri carrier Library\nNimali CARRIER Terrace\n',
+      'evidence/reunion.txt':'Gamage Malli is safe at the Main Library welfare desk with Isuri.\n',
+      'evidence/archive/weather.log':'RAIN 16:20\n',
+      'evidence/notes/a.txt':'Nimali: Malli left the blue bench with a carrier volunteer.\n',
+      'evidence/notes/b.txt':'Isuri: I took Malli to the Main Library welfare desk.\n',
+    }
+
+
+def build(game=None):
+    for key in ([game] if game else GAMES):
+        path=DATA/f'evidence-{key}-v3.db'
+        if path.exists():continue
+        temporary=path.with_suffix('.building')
+        if temporary.exists():temporary.unlink()
+        with sqlite3.connect(temporary) as c:
+            c.executescript('''CREATE TABLE reports(report_id INTEGER PRIMARY KEY,day TEXT,location TEXT,category TEXT,description TEXT);
+            CREATE TABLE people(person_id INTEGER PRIMARY KEY,name TEXT,role TEXT);
+            CREATE TABLE sightings(sighting_id INTEGER PRIMARY KEY,person_id INTEGER,location TEXT,seen_at TEXT,cat_description TEXT,confidence TEXT);
+            CREATE TABLE purchases(purchase_id INTEGER PRIMARY KEY,person_id INTEGER,item TEXT,quantity INTEGER,paid INTEGER);
+            CREATE TABLE bookings(booking_id INTEGER PRIMARY KEY,person_id INTEGER,location TEXT,starts_at TEXT,cancelled INTEGER,purpose TEXT);
+            CREATE TABLE messages(message_id INTEGER PRIMARY KEY,person_id INTEGER,subject TEXT,body TEXT);
+            CREATE TABLE deliveries(delivery_id INTEGER PRIMARY KEY,person_id INTEGER,destination TEXT,item TEXT,quantity INTEGER,status TEXT);''')
+            if key=='tryout':
+                c.executemany('INSERT INTO reports VALUES(?,?,?,?,?)',[(1,'2026-08-13','CS Auditorium','practice','Malli is safe at registration.'),(2,'2026-08-13','CS LAB','lost umbrella','Blue umbrella found.')])
+                c.executemany('INSERT INTO people VALUES(?,?,?)',[(1,'Amaya','volunteer'),(2,'Bimal','volunteer'),(3,'Rookie','student')])
+                c.execute("INSERT INTO sightings VALUES(1,1,'Registration desk','09:00','white with brown spots','confirmed')")
+                c.executemany('INSERT INTO purchases VALUES(?,?,?,?,?)',[(1,1,'fish bun',2,1),(2,2,'fish bun',1,1),(3,2,'tea',2,1)])
+            else:
+                c.executemany('INSERT INTO reports VALUES(?,?,?,?,?)',[(47,'2026-08-14','CS Auditorium','missing cat','Gamage Malli missed his stage visit. Follow the snack and witness trails.'),(48,'2026-08-14','CS LAB','lost umbrella','An umbrella has escaped again.'),(49,'2026-08-13','Ruhuna Wala','practice','Yesterday was only a rehearsal.')])
+                c.executemany('INSERT INTO people VALUES(?,?,?)',[(1,'Nimali Perera','volunteer'),(2,'Kasun Silva','volunteer'),(3,'Isuri Fernando','volunteer'),(4,'Amaya Dias','volunteer'),(5,'Bimal Jayasinghe','student'),(6,'Tharushi Fernando','volunteer')])
+                c.executemany('INSERT INTO sightings VALUES(?,?,?,?,?,?)',[(1,1,'CS Auditorium','15:00','white with brown spots','confirmed'),(2,2,'Ruhuna Wala','15:35','white with brown spots','confirmed'),(3,1,'Sandaluthalaya','16:10','white with brown spots','confirmed'),(4,3,'Sandaluthalaya','16:20','white with brown spots','confirmed'),(5,3,'Main Library','16:35','white with brown spots','confirmed'),(6,5,'CS LAB','15:10','black cat','confirmed'),(7,4,'Students Canteen','16:15','white with brown spots','rumour')])
+                c.executemany('INSERT INTO purchases VALUES(?,?,?,?,?)',[(1,1,'fish bun',1,1),(2,1,'fish bun',2,1),(3,2,'fish bun',4,1),(4,3,'water',2,1),(5,5,'fish bun',9,0),(6,2,'tea',2,1)])
+                c.executemany('INSERT INTO bookings VALUES(?,?,?,?,?,?)',[(729,1,'Sandaluthalaya','16:00',0,'snack break'),(730,3,'Sandaluthalaya','16:15',0,'carrier'),(731,2,'CS LAB','16:10',0,'project'),(732,4,'Sandaluthalaya','16:20',1,'carrier')])
+                c.executemany('INSERT INTO messages VALUES(?,?,?,?)',[(1,1,'bench','The blue bench is empty; a carrier volunteer left with Malli.'),(2,2,'rumour','A carrier might be a very large shopping bag.'),(3,3,'reunion','Gamage Malli is safe at the Main Library welfare desk. I moved him out of the rain. He now wants an attendance certificate.'),(4,4,'lost property','The umbrella is still waiting for its owner.')])
+                c.executemany('INSERT INTO deliveries VALUES(?,?,?,?,?,?)',[(1,1,'Ruhuna Wala','water',2,'delivered'),(2,3,'Main Library','water',3,'delivered'),(3,3,'Main Library','water',1,'delivered'),(4,2,'CS LAB','water',5,'pending'),(5,3,'Main Library','towel',2,'delivered'),(6,1,'Sandaluthalaya','towel',4,'delivered'),(7,4,'Main Library','towel',1,'returned')])
+        c.close();os.replace(temporary,path)
+
+# The scratch-desk task also checks the resulting working directory.
+next(level for level in COMPETITION_LEVELS if level['id']=='c-shell-03')['check_cwd']=True
+next(level for level in COMPETITION_LEVELS if level['id']=='c-shell-05')['constructs'].append('append')
+
+# Cross-subject story leads are optional, never scoring/unlock prerequisites.
+by_id={level['id']:level for level in COMPETITION_LEVELS}
+for case,related in {
+ 'c-sql-03':['c-linux-07'],
+ 'c-linux-04':['c-sql-05'],
+ 'c-shell-04':['c-linux-07'],
+ 'c-sql-08':['c-shell-08'],
+ 'c-shell-12':['c-sql-12','c-linux-06'],
+}.items():
+    by_id[case]['leads'].extend(related)
+by_id['c-sql-03']['story']+=' The Linux sighting-log case records the same walk; matching the two is an optional cross-check.'
+by_id['c-linux-04']['story']+=' Compare it with the SQL terrace reservation if you want another angle on the handoff.'
+by_id['c-shell-04']['story']+=' This script preserves the same Malli lines used by the Linux witness search.'
+by_id['c-shell-12']['story']+=' The SQL welfare receipt and the final Linux timeline entries independently support the destination.'
+
+
+# Evidence waypoints on the responsive, stylized campus redraw (1600 x 800).
+# Pins denote game evidence waypoints, not surveyed cat-sighting coordinates.
+CAMPUS_PINS=[(350,640),(425,730),(430,885),(535,1010),(625,885),(610,745),
+ (540,590),(480,465),(585,400),(748,240),(820,120),(1025,140),
+ (1130,290),(905,280),(814,368),(1000,358),(1170,440),(850,470),
+ (1020,485),(750,570),(900,580),(1110,580),(1210,690),(1040,680),
+ (900,715),(788,800),(978,825),(1130,800),(1275,900),(1170,900),
+ (1080,990),(945,990),(950,1100),(1100,1120),(1230,1050),(810,900)]
+# Project the original campus footprint into the margin-free landscape drawing.
+CAMPUS_PINS=[(round(100+(x-350)*1.44),round(65+(y-120)*.635)) for x,y in CAMPUS_PINS]
+# Interleave subjects spatially instead of laying out three subject columns.
+for key,cfg in GAMES.items():
+    cfg['map_width']=1600;cfg['map_height']=800
+    pins=CAMPUS_PINS if key=='competition' else [CAMPUS_PINS[i] for i in (0,3,6,9,12,15,18,21,24,27,30,33)]
+    for level,(x,y) in zip(cfg['levels'],pins):level['map']={'x':x,'y':y}
+# Start the report trail near the Computer Science / Science cluster, then
+# follow related record locations across campus. Remaining file cases use
+# other campus evidence waypoints rather than subject-specific columns.
+_report_pins=[14,17,24,20,13,15,25,26,18,27,23,19]
+_pin_order=_report_pins+[i for i in range(len(CAMPUS_PINS)) if i not in _report_pins]
+for level,index in zip(COMPETITION_LEVELS,_pin_order):
+    x,y=CAMPUS_PINS[index];level['map']={'x':x,'y':y}

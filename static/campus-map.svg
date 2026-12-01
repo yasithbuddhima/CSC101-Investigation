@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" preserveAspectRatio="none">
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#aec8ab" stroke-opacity=".035"/></pattern><pattern id="trees" width="58" height="48" patternUnits="userSpaceOnUse"><circle cx="14" cy="20" r="8" fill="#304e38"/><circle cx="39" cy="37" r="5" fill="#294632"/></pattern></defs>
+<rect width="1600" height="800" fill="#172e26"/><rect width="1600" height="800" fill="url(#grid)"/>
+<path d="M0 80Q230 10 410 80T820 40T1600 65V0H0ZM0 410Q190 330 280 520T510 710L0 730ZM1320 140Q1500 230 1420 460T1600 630V110Z" fill="url(#trees)"/>
+<g fill="none" stroke="#527257" stroke-opacity=".25" stroke-width="2"><path d="M20 150Q390 40 680 130T1540 160"/><path d="M0 175Q370 65 680 155T1580 185"/><path d="M30 205Q350 105 670 185T1550 215"/><path d="M1100 260Q1440 200 1560 410"/><path d="M1150 285Q1400 230 1530 425"/></g>
+<path d="M0 754Q420 720 800 754T1600 738V800H0Z" fill="#193f47"/><path d="M0 767Q420 733 800 767T1600 751" fill="none" stroke="#4b7d7c" stroke-width="2"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 714Q350 687 600 711T1550 700" stroke="#607167" stroke-width="21"/><path d="M50 714Q350 687 600 711T1550 700" stroke="#2c4137" stroke-width="16"/>
+<path d="M470 710L465 465Q320 390 400 280L640 230L755 125L960 145L1110 260L1090 425L1270 535L1180 650L960 690L760 565L650 410L465 465" stroke="#64725d" stroke-width="19"/><path d="M470 710L465 465Q320 390 400 280L640 230L755 125L960 145L1110 260L1090 425L1270 535L1180 650L960 690L760 565L650 410L465 465" stroke="#354c3b" stroke-width="13"/>
+<path d="M640 230L800 300L1090 425M650 410L905 380L1090 425M760 565L1050 530L1270 535M960 145L1005 300L1110 260" stroke="#536b50" stroke-width="6" stroke-dasharray="3 10"/></g>
+<g fill="#304739" stroke="#678266" stroke-width="2">
+<rect x="720" y="90" width="95" height="38" rx="4"/><path d="M727 97h81" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="842" y="85" width="65" height="42" rx="4"/><path d="M849 92h51" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="960" y="95" width="55" height="30" rx="4"/><path d="M967 102h41" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="690" y="205" width="80" height="45" rx="4"/><path d="M697 212h66" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="795" y="200" width="62" height="45" rx="4"/><path d="M802 207h48" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="905" y="225" width="85" height="35" rx="4"/><path d="M912 232h71" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="1010" y="220" width="65" height="40" rx="4"/><path d="M1017 227h51" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="735" y="330" width="85" height="28" rx="4"/><path d="M742 337h71" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="870" y="315" width="70" height="33" rx="4"/><path d="M877 322h56" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="1005" y="350" width="66" height="35" rx="4"/><path d="M1012 357h52" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="935" y="455" width="80" height="40" rx="4"/><path d="M942 462h66" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="1070" y="460" width="65" height="38" rx="4"/><path d="M1077 467h51" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="1180" y="480" width="60" height="30" rx="4"/><path d="M1187 487h46" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="840" y="550" width="80" height="40" rx="4"/><path d="M847 557h66" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="990" y="570" width="75" height="35" rx="4"/><path d="M997 577h61" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="1130" y="585" width="80" height="37" rx="4"/><path d="M1137 592h66" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="940" y="640" width="85" height="33" rx="4"/><path d="M947 647h71" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="210" y="450" width="58" height="30" rx="4"/><path d="M217 457h44" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="235" y="500" width="58" height="30" rx="4"/><path d="M242 507h44" stroke="#91a281" stroke-opacity=".35"/>
+<rect x="285" y="540" width="58" height="30" rx="4"/><path d="M292 547h44" stroke="#91a281" stroke-opacity=".35"/>
+</g><ellipse cx="340" cy="310" rx="110" ry="70" fill="#2b4932" stroke="#607d52" stroke-width="2"/><ellipse cx="340" cy="310" rx="88" ry="52" fill="none" stroke="#769065" stroke-width="2"/><path d="M340 258V362M252 310H428" stroke="#769065" fill="none"/>
+<path d="M735 470Q795 430 850 480L825 520L760 520Z" fill="#3d4b35" stroke="#8a8c62" stroke-width="2"/><path d="M750 480Q790 455 835 485M759 491Q790 473 828 495M768 503Q790 488 819 505" fill="none" stroke="#8a8c62"/>
+<g font-family="system-ui,sans-serif" fill="#c5d4ba" font-size="17" font-weight="500" paint-order="stroke" stroke="#172e26" stroke-width="5" stroke-linejoin="round">
+<text x="710" y="49">FISHERIES &amp; MARINE SCIENCES</text><text x="902" y="190">SCIENCE</text><text x="650" y="284">COMPUTER SCIENCE</text><text x="650" y="307" font-size="14" fill="#91ad96">CS Auditorium · CS Lab</text><text x="252" y="402">SPORTS GROUND</text><text x="840" y="420">SCIENCE CANTEEN</text><text x="720" y="548">ART WALA / OPEN THEATRE</text><text x="1100" y="440">HUMANITIES &amp;</text><text x="1100" y="461">SOCIAL SCIENCES</text><text x="1070" y="666">MANAGEMENT</text><text x="850" y="706">GYMNASIUM</text><text x="335" y="654">MAIN ENTRANCE</text><text x="110" y="588" font-size="14">CAMPUS RESIDENCES</text><text x="1260" y="105">SANDALUTHALAYA</text><text x="1260" y="129" font-size="14" fill="#91ad96">Hilltop trail</text><text x="60" y="780" fill="#81aaa9" font-size="15" letter-spacing="5">MATARA · COAST ROAD</text></g>
+<g transform="translate(1500 38)" fill="#b3c3aa"><path d="M0 35L10 5L20 35L10 27Z"/><text x="10" y="0" text-anchor="middle" font-family="system-ui" font-size="14">N</text></g></svg>

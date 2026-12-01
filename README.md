@@ -1,59 +1,77 @@
-# CSC101: The Gamage Malli Files
+# CSC101:Investigation
 
-Local-first playable prototype for CSSC, University of Ruhuna. Twelve connected SQLite investigations; 90-minute shared clock; two story branches; live leaderboard; SQL evidence submissions; paid hints; participant-specific completion receipts.
+A campus investigation for CSSC, University of Ruhuna, featuring Gamage Malli. Two separate scoring games share a player-focused campus explorer: a rehearsal first, then the investigation.
 
-## Start on Ubuntu
+| Game | Tasks | Maximum points | Clock | Access |
+| --- | ---: | ---: | --- | --- |
+| Tryout: The Rehearsal | 12 (4 per subject) | 675 | Personal count-up, starts on Start; no time limit | Guest or registered, visible before the investigation |
+| CSC101:Investigation | 36 (12 per subject) | 3,900 | Shared 90 minutes | Student registration; visible after organizer Start |
 
-Python 3.11 or newer, no third-party dependencies:
+All competition tasks open together. Highest score wins even without finishing; earlier elapsed time at the current score breaks ties. Practice hints/solutions are free; competition hints cost 25. Every game has its own progress and leaderboard.
+
+## Start locally
+
+Python 3.11+, no third-party packages:
 
 ```sh
+./start-lan.sh
+# Or:
 python3 app/server.py
 ```
 
-Visit http://127.0.0.1:8000 to register. Participants use `/investigation` and `/leaderboard`. Organizers open the unlisted `/control-room` page and sign in with the token printed in the server terminal to operate the event.
+Windows PowerShell: `py app/server.py`. `server-config.json` retains the LAN binding `0.0.0.0:8000`; CSC_HOST and PORT override it. Visit http://127.0.0.1:8000 locally. Participants on the LAN use `http://SERVER_LAN_IP:8000`. Keep the server awake/running and allow inbound TCP 8000.
 
-For university LAN access:
+## Player flow and organizer controls
+
+- `/` shows only the current event: Tryout before the investigation, then competition registration/continuation after Start. There are no player-facing game switches.
+- `/investigation` shows the official Wellamadama campus plan in a viewport-height map, with numbered case pins, subject filtering, zoom and drag. Selecting a case opens a dialog; Back to campus preserves the map view. No map/page scrollbar is required.
+- `/leaderboard` follows the same current event, with separate stored scores for rehearsal and competition.
+- `/reference` is the combined SQL/Linux/shell guide.
+- `/control-room` is the unlisted, token-authenticated organizer page.
+
+The server terminal prints the admin token. Start publishes the competition and hides the tryout, including old-tab API access. Clients detect the change and preserve open drafts. Pause/Stop/expiry keep competition results visible. Show tryout explicitly returns participants to rehearsal and stops competition scoring; scores are preserved. Start can launch the investigation again from rehearsal. Restart resets the shared clock only, not progress. Both games remain available for private admin review and score adjustments.
+
+Legacy `?game=` URLs cannot bypass the current event. Public endpoints reject an inactive game with `409 game_changed`; there is no inactive leaderboard or worked-solution access during competition.
+
+## Terminal and script editor
+
+Linux cases use a command prompt: Enter executes, Up/Down recall history, Tab completes commands/paths, clear clears the screen, and cd updates the prompt. Submit last command replays that command in its original directory. Exploration output is not included in the answer.
+
+Shell cases use a nano-style editor with line numbers, modified/saved state, Write Out, search, cut/paste, run and exit shortcuts. Ctrl+O plus Enter saves a real virtual working file; Ctrl+T runs and Ctrl+X returns to the map. Use Alt+W for search if your browser reserves Ctrl+W. The complete script is graded from fresh evidence. Accepted new solves open an animated congratulations dialog; repeated submissions do not award or celebrate twice.
+
+The execution engine is still a bounded Python teaching interpreter over virtual files, not a host shell or full GNU nano process. It never invokes host commands. Evidence is read-only; scratch output is under `/campus/work/`. Supported syntax/differences are in the guide. No Linux installation is needed on player computers.
+
+## Guide and organizer material
+
+Maintain `SQL_REFERENCE.md` (now a combined guide), then regenerate the browser version:
 
 ```sh
-CSC_HOST=0.0.0.0 python3 app/server.py
+python3 tools/build_guide.py
+# Refresh PRIVATE organizer snapshots after changing tasks:
+python3 tools/build_catalogue.py
 ```
 
-Participants visit `http://SERVER_LAN_IP:8000`. Allow inbound TCP port 8000 in the server firewall. Ask campus IT to confirm computers can reach that machine; Wi-Fi client isolation may prevent access.
+Private organizer material: `organizer/RUNBOOK.md`, `EDITION_3_DESIGN.md`, `CASE_CATALOGUE.md`, `SOLUTIONS.json`, `SOLUTIONS.sql`, `SOLUTIONS.sh.txt`. Do not distribute source or organizer files to players. Historical edition-2 code/documents are archived under `organizer/archive/`; their counts, clock APIs and advanced tasks are retired. `DEVELOPER_HANDOFF.md` describes the current implementation.
 
-## Start on Windows (PowerShell)
+## Persistent data and upgrade
 
-```powershell
-$env:CSC_HOST = '0.0.0.0'
-py app/server.py
-```
+Existing registrations/sessions remain in `data/competition-v2.db`. Edition 3 adds `runs`, `game_solves`, `game_hints`, and `game_audit`, with game-specific records. Old v2 solves/hints/timer remain historical; they do not score in either new game. New competition clock settings are prefixed `v3:`.
 
-Allow Python through Windows Firewall on the event network. Participants need only a modern browser; no SQLite installation.
+Original evidence is generated separately in `data/evidence-tryout-v3.db` and `data/evidence-competition-v3.db`. Files under data/ are private and ignored by Git. Do not overwrite an active game's evidence after editing its generator: stop and archive before regeneration. Stop before simple file-copy backups/resets, or use SQLite's backup API to account for WAL. No destructive whole-competition reset UI is provided.
 
-## Online preparation
+Optional CSC_DATA_DIR selects a separate private directory (useful for rehearsals/tests). CSC_SECRET and CSC_ADMIN_TOKEN should be stable random environment secrets. CSC_HTTPS=1 enables Secure cookies only when actually serving HTTPS. Keep secrets out of source control.
 
-This prototype uses Python's development HTTP server. Before a public event, deploy behind a production reverse proxy providing HTTPS, request-body limits and per-IP request throttling; run the Python process under service supervision. Set `CSC_HTTPS=1` when HTTPS is active, and set persistent random `CSC_SECRET` and `CSC_ADMIN_TOKEN` environment variables. Never expose `data/`, `app/`, `organizer/`, source files or database downloads as static files. Only the explicitly routed frontend assets are public. Online deployment is not yet performed or production-qualified.
-
-`data/competition-v2.db` persists registrations, sessions, solves, purchased hints, timer and audit records. Keep it private and back it up. `data/mystery-v2.db` contains only fictional evidence. Both are generated automatically. Stop the server before copying or resetting state. For a fresh event, archive the competition database and its `-wal`/`-shm` companions before starting again. Keep browser cookies for account access.
-
-## Checks
+## Checks and readiness
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 -m py_compile app/server.py app/game.py app/terminal.py
+node --check static/app.js
 ```
 
-See organizer/RUNBOOK.md for rules, limitations and event preparation.
+Tests include every reference solution, shell safety/limits, two-game isolation, guest promotion, personal/shared clocks, partial-finisher ranking, paid/free hints and practice-only explanations. The real localhost HTTP test has completed both games successfully outside the socket-restricted sandbox. This does not establish 100-user LAN throughput or 90-minute difficulty pacing. Pilot edition 3 and test the actual network before the event.
 
-## Second edition (25 November 2026)
-
-The first pilot was completed in around ten minutes. The expanded game adds a second act with camera correction, edited/retracted reports, alibis, signed supply ledgers, relational division, legal route search and a combined final proof. Maximum score: 3,150. Ninety-minute pacing still needs a fresh pilot.
-
-The original pilot databases (`mystery.db`, `competition.db`) remain untouched and are not used by this edition. It starts independent state in `mystery-v2.db` and `competition-v2.db`. Restart the Python process to load the new code; use a fresh browser session to register for edition 2 if necessary. Old session cookies do not authenticate against new accounts.
-
-The supplied `dbms-commands-and-theory-guide-v2.md` informed the curriculum; the adapted SQLite guide at `/reference` contains every required pattern, including advanced examples. The supplied manual itself remains unchanged. See `organizer/EDITION_2_DESIGN.md` for private story/pacing details and `DEVELOPER_HANDOFF.md` for current architecture and limits.
-
-Optional `CSC_DATA_DIR` chooses a separate private data directory, useful for rehearsals and tests. Do not put runtime data under public static hosting.
-
-`SQL_REFERENCE.md` is a shareable Markdown copy of the browser field guide. Keep it synchronized with `static/reference.html`.
+The standard-library HTTP server and serialized API lock remain prototype infrastructure. Before internet hosting, use production serving/proxy supervision, HTTPS, request throttling and resource/load testing. Existing WSL LAN scripts are retained.
 
 ## Kali on WSL2: configured LAN startup
 
@@ -78,12 +96,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "\\wsl.localhost\Kali-Li
 
 Windows administrator changes must be applied from Windows; saving this script does not activate forwarding. These files have not been tested against a live Windows LAN. Campus client isolation may still require IT support. WSL mirrored-network setups can have different firewall requirements; this script targets NAT networking.
 
-## Pages and organizer control room
 
-Home (`/`) contains registration. Investigation (`/investigation`) contains the connected case map and SQL workspace. Leaderboard (`/leaderboard`) is a separate live public page. Each case's schema panel shows only its required tables plus a few extra leads.
+Current revision verification: **48 tests passed**, including real localhost HTTP flows with isolated fixtures. Firefox smoke tests passed for the fitted map/no scrollbars, case dialogs, terminal Enter/history/Tab/cd and submission, nano Write Out/run/submit, congratulations popup, live phase switching, draft preservation and registration. Screenshots of the map and editor were inspected. Python/JavaScript syntax checks passed. A fresh student pilot and 100-client campus load test remain outstanding.
 
-Open **`http://SERVER_IP:8000/control-room`** yourself to access organizer tools; it is not linked from participant pages. Sign in using the server terminal token. View/search private participant records and scores, pause/resume/start/stop/restart the event, apply audited score adjustments and review recent activity. Stop and restart require typed confirmation. Restart keeps scores, accounts and progress; it does not reset a competition. Use a deliberate state backup/reset for a fresh event.
+## Current UX verification
 
-`/api/start` is retired; event changes require an authenticated admin session via `/api/admin/*`. Admin sessions expire after eight hours or on server restart. Pause freezes the clock and blocks queries/submissions/hints; stop ends submissions; resume continues a paused clock. Older saved timers remain supported. Existing state gains one additive adjustment column; player records are preserved.
-
-Restart Python and refresh the browser after updating. See `organizer/INTERFACE_DESIGN.md` for route/API details, visual references and verification limits.
+The latest revision is checked by the real Firefox smoke test in `tools/browser_smoke.py`: map fit/no scrollbars, case dialogs, terminal Enter/history/Tab/cd, Linux submission and celebration, nano write/run/submit, live rehearsal-to-investigation switching, draft preservation and registration. Selenium/Firefox are optional development QA tools only; production remains Python standard library plus browser assets. Map source/provenance is in `static/CAMPUS_MAP_SOURCE.md`.

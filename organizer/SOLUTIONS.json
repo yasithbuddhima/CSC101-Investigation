@@ -1,0 +1,1221 @@
+{
+  "tryout": [
+    {
+      "id": "t-sql-01",
+      "title": "A warm-up report",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 50,
+      "story": "Before CSC101, CSSC runs a tiny rehearsal. Malli is safe and inspecting the registration desk. Find the practice report to learn how evidence appears.",
+      "prompt": "Return report_id and location for the report whose category is practice. Order by report_id.",
+      "solution": "SELECT report_id,location FROM reports WHERE category='practice' ORDER BY report_id",
+      "tables": [
+        "reports"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "SELECT chooses the columns; WHERE keeps the practice report. ORDER BY makes the answer deterministic."
+      ],
+      "explanation": "SELECT chooses the columns; WHERE keeps the practice report. ORDER BY makes the answer deterministic."
+    },
+    {
+      "id": "t-sql-02",
+      "title": "Know the helpers",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 50,
+      "story": "Two volunteers are setting out chairs while Malli tests every seat. Learn how to filter a list without reading the entire database.",
+      "prompt": "Return person_id and name for people with role volunteer, ordered by person_id.",
+      "solution": "SELECT person_id,name FROM people WHERE role='volunteer' ORDER BY person_id",
+      "tables": [
+        "people"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Filter role with a quoted text value, and order the two requested columns by person_id."
+      ],
+      "explanation": "Filter role with a quoted text value, and order the two requested columns by person_id."
+    },
+    {
+      "id": "t-sql-03",
+      "title": "Count the snacks",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 50,
+      "story": "The rehearsal budget has a very serious fish-bun line item. One purchase row can represent several buns.",
+      "prompt": "Return one column named total containing the SUM of quantity for item fish bun.",
+      "solution": "SELECT SUM(quantity) AS total FROM purchases WHERE item='fish bun'",
+      "tables": [
+        "purchases"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "SUM totals quantities. COUNT would count purchase records instead of buns."
+      ],
+      "explanation": "SUM totals quantities. COUNT would count purchase records instead of buns."
+    },
+    {
+      "id": "t-sql-04",
+      "title": "A friendly join",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 75,
+      "story": "The rehearsal cat sighting stores a person ID. The people table stores the name. Connect them to learn the final SQL control.",
+      "prompt": "For sighting_id 1, return the person name and sighting location in that order.",
+      "solution": "SELECT p.name,s.location FROM sightings s JOIN people p ON p.person_id=s.person_id WHERE s.sighting_id=1",
+      "tables": [
+        "sightings",
+        "people"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "JOIN connects matching person_id values. Aliases make the column ownership clear."
+      ],
+      "explanation": "JOIN connects matching person_id values. Aliases make the column ownership clear."
+    },
+    {
+      "id": "t-linux-01",
+      "title": "Where am I?",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 50,
+      "story": "This is a classroom terminal with campus files. It cannot read your computer or the host server. Start by learning where commands run.",
+      "prompt": "Print the current working directory using pwd. The starting directory is /campus.",
+      "solution": "pwd",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "pwd"
+      ],
+      "constructs": [],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "pwd prints the current directory; each fresh task starts at /campus."
+      ],
+      "explanation": "pwd prints the current directory; each fresh task starts at /campus."
+    },
+    {
+      "id": "t-linux-02",
+      "title": "Open the rehearsal note",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 50,
+      "story": "Malli has not eaten the welcome note. The Linux file reader can show it without any SQL.",
+      "prompt": "Print the full contents of evidence/welcome.txt.",
+      "solution": "cat evidence/welcome.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "cat"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/welcome.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "cat displays a text file. Relative paths start from the current directory."
+      ],
+      "explanation": "cat displays a text file. Relative paths start from the current directory."
+    },
+    {
+      "id": "t-linux-03",
+      "title": "Find the cat line",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 50,
+      "story": "The rehearsal log mixes helpful cat sightings with an umbrella report. Keep only the line mentioning Malli.",
+      "prompt": "Print the lines containing Malli from evidence/sightings.log.",
+      "solution": "grep Malli evidence/sightings.log",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "grep"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/sightings.log"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "grep keeps matching lines. Matching is case-sensitive unless -i is used."
+      ],
+      "explanation": "grep keeps matching lines. Matching is case-sensitive unless -i is used."
+    },
+    {
+      "id": "t-linux-04",
+      "title": "Count a short list",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 50,
+      "story": "Three helpers signed the rehearsal attendance sheet. Count lines without typing a number yourself.",
+      "prompt": "Pipe evidence/helpers.txt into wc -l and print only the count (no filename).",
+      "solution": "cat evidence/helpers.txt | wc -l",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "wc"
+      ],
+      "constructs": [
+        "pipe"
+      ],
+      "files": [
+        "evidence/helpers.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "cat sends file content down the pipe. wc -l counts newline characters; piped input does not add a filename."
+      ],
+      "explanation": "cat sends file content down the pipe. wc -l counts newline characters; piped input does not add a filename."
+    },
+    {
+      "id": "t-shell-01",
+      "title": "Your detective badge",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 50,
+      "story": "A variable can hold the name on a temporary detective badge. No real name is needed in this exercise.",
+      "prompt": "Set badge to Rookie, then print Investigator: Rookie using echo.",
+      "solution": "badge=Rookie\necho \"Investigator: $badge\"",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "echo"
+      ],
+      "constructs": [
+        "assignment"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Assignments have no spaces around =. Double quotes allow $badge to expand."
+      ],
+      "explanation": "Assignments have no spaces around =. Double quotes allow $badge to expand."
+    },
+    {
+      "id": "t-shell-02",
+      "title": "Save a note",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 50,
+      "story": "Evidence is read-only, but /campus/work belongs to your task. Save a scratch note there.",
+      "prompt": "Write Malli is safe followed by a newline to /campus/work/note.txt. Produce no terminal output.",
+      "solution": "echo \"Malli is safe\" > /campus/work/note.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "echo"
+      ],
+      "constructs": [
+        "redirect"
+      ],
+      "files": [],
+      "check_files": [
+        "/campus/work/note.txt"
+      ],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "> writes output to a file instead of displaying it. Use /campus/work for scratch output."
+      ],
+      "explanation": "> writes output to a file instead of displaying it. Use /campus/work for scratch output."
+    },
+    {
+      "id": "t-shell-03",
+      "title": "Call the search party",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 75,
+      "story": "A short loop can call two teams in order. This is practice; the only missing item is a biscuit.",
+      "prompt": "Use a for loop to print Team A and Team B on separate lines, in that order.",
+      "solution": "for team in A B; do\n echo \"Team $team\"\ndone",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "echo"
+      ],
+      "constructs": [
+        "for"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "for assigns each value to the variable and repeats the body. End the block with done."
+      ],
+      "explanation": "for assigns each value to the variable and repeats the body. End the block with done."
+    },
+    {
+      "id": "t-shell-04",
+      "title": "Check the welcome file",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 75,
+      "story": "Use a simple file test to decide whether the welcome note exists. You have now tried the site\u2019s three subjects.",
+      "prompt": "Use if with a -f file test. Print READY if evidence/welcome.txt exists, otherwise print MISSING.",
+      "solution": "if [ -f evidence/welcome.txt ]; then\n echo READY\nelse\n echo MISSING\nfi",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "[",
+        "echo"
+      ],
+      "constructs": [
+        "if"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "[ -f path ] tests for a regular file. Spaces around [ and ] matter; finish an if block with fi."
+      ],
+      "explanation": "[ -f path ] tests for a regular file. Spaces around [ and ] matter; finish an if block with fi."
+    }
+  ],
+  "competition": [
+    {
+      "id": "c-sql-01",
+      "title": "The guest lecturer vanishes",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 75,
+      "story": "Act I \u2014 The empty stage. The projector is ready, but Gamage Malli has missed his ceremonial stage walk. CSSC opens a missing-cat report. Other reports concern umbrellas and a stolen sandwich.",
+      "prompt": "Find reports on 2026-08-14 with category missing cat. Return report_id, location and description, ordered by report_id.",
+      "solution": "SELECT report_id,location,description FROM reports WHERE day='2026-08-14' AND category='missing cat' ORDER BY report_id",
+      "tables": [
+        "reports"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Combine the date and category using AND. Do not select the rehearsal or lost-property report."
+      ],
+      "explanation": "Combine the date and category using AND. Do not select the rehearsal or lost-property report."
+    },
+    {
+      "id": "c-sql-02",
+      "title": "Only our white-and-brown friend",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 75,
+      "story": "Act I \u2014 Several campus cats answered to Malli. The sighting log contains a black cat, a ginger cat and our wandering lecturer. Match the description rather than the nearest cat.",
+      "prompt": "Return distinct locations where cat_description is white with brown spots and confidence is confirmed. Order by location.",
+      "solution": "SELECT DISTINCT location FROM sightings WHERE cat_description='white with brown spots' AND confidence='confirmed' ORDER BY location",
+      "tables": [
+        "sightings"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "DISTINCT removes repeated locations after the description and confidence filters."
+      ],
+      "explanation": "DISTINCT removes repeated locations after the description and confidence filters."
+    },
+    {
+      "id": "c-sql-03",
+      "title": "Who saw the theatre entrance?",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 100,
+      "story": "Act I \u2014 Ruhuna Wala has more witnesses than seats today. A person ID is a lead, not a name. Connect the sighting and volunteer records. The Linux sighting-log case records the same walk; matching the two is an optional cross-check.",
+      "prompt": "For confirmed sightings at Ruhuna Wala, return person name and seen_at, ordered by seen_at then name.",
+      "solution": "SELECT p.name,s.seen_at FROM sightings s JOIN people p ON p.person_id=s.person_id WHERE s.location='Ruhuna Wala' AND s.confidence='confirmed' ORDER BY s.seen_at,p.name",
+      "tables": [
+        "sightings",
+        "people"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Join people to sightings by person_id, then filter location and confidence."
+      ],
+      "explanation": "Join people to sightings by person_id, then filter location and confidence."
+    },
+    {
+      "id": "c-sql-04",
+      "title": "Follow the fish buns",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 100,
+      "story": "Act II \u2014 The snack desk. Someone heard a bag rustle and suddenly remembered seeing a cat. Count quantities across repeat purchases; cancelled payments are not food in hand.",
+      "prompt": "For paid fish-bun purchases, return person_id and total quantity for buyers with at least 3 buns. Order by person_id.",
+      "solution": "SELECT person_id,SUM(quantity) AS total FROM purchases WHERE item='fish bun' AND paid=1 GROUP BY person_id HAVING SUM(quantity)>=3 ORDER BY person_id",
+      "tables": [
+        "purchases"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "WHERE filters paid fish buns before GROUP BY; HAVING filters each buyer\u2019s SUM."
+      ],
+      "explanation": "WHERE filters paid fish buns before GROUP BY; HAVING filters each buyer\u2019s SUM."
+    },
+    {
+      "id": "c-sql-05",
+      "title": "The terrace reservation",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 100,
+      "story": "Act II \u2014 Someone booked Sandaluthalaya for a perfectly ordinary snack break. A cancelled reservation should not place a volunteer at the scene.",
+      "prompt": "Return the name and booking_id for uncancelled Sandaluthalaya bookings starting at or after 16:00. Order by booking_id.",
+      "solution": "SELECT p.name,b.booking_id FROM bookings b JOIN people p ON p.person_id=b.person_id WHERE b.location='Sandaluthalaya' AND b.starts_at>='16:00' AND b.cancelled=0 ORDER BY b.booking_id",
+      "tables": [
+        "people",
+        "bookings"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Times are zero-padded HH:MM. Filter cancelled=0 as well as destination and time."
+      ],
+      "explanation": "Times are zero-padded HH:MM. Filter cancelled=0 as well as destination and time."
+    },
+    {
+      "id": "c-sql-06",
+      "title": "Messages with a handle",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 100,
+      "story": "Act III \u2014 The empty blue bench. Malli has moved again, and a message mentions a carrier. The word must appear in the message body, not merely its subject.",
+      "prompt": "Return message_id and body for messages whose body contains carrier, ordered by message_id.",
+      "solution": "SELECT message_id,body FROM messages WHERE body LIKE '%carrier%' ORDER BY message_id",
+      "tables": [
+        "messages"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "LIKE with % on both sides finds the word anywhere in the body."
+      ],
+      "explanation": "LIKE with % on both sides finds the word anywhere in the body."
+    },
+    {
+      "id": "c-sql-07",
+      "title": "Who has no snack alibi?",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 125,
+      "story": "Act III \u2014 Not every volunteer visited the snack desk. Check absence carefully: a left join can preserve people with no matching purchase.",
+      "prompt": "Return person_id and name for volunteers with no purchase record at all. Order by person_id.",
+      "solution": "SELECT p.person_id,p.name FROM people p LEFT JOIN purchases b ON b.person_id=p.person_id WHERE p.role='volunteer' AND b.purchase_id IS NULL ORDER BY p.person_id",
+      "tables": [
+        "people",
+        "purchases"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Use LEFT JOIN and test the joined purchase primary key IS NULL, not = NULL."
+      ],
+      "explanation": "Use LEFT JOIN and test the joined purchase primary key IS NULL, not = NULL."
+    },
+    {
+      "id": "c-sql-08",
+      "title": "Count delivered water",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 125,
+      "story": "Act IV \u2014 A sensible rescue. Water deliveries went to several places. Pending and returned deliveries should not inflate the welfare supplies.",
+      "prompt": "For delivered water only, return destination and SUM(quantity), ordered by destination.",
+      "solution": "SELECT destination,SUM(quantity) AS total FROM deliveries WHERE status='delivered' AND item='water' GROUP BY destination ORDER BY destination",
+      "tables": [
+        "deliveries"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Filter item and status before summing by destination."
+      ],
+      "explanation": "Filter item and status before summing by destination."
+    },
+    {
+      "id": "c-sql-09",
+      "title": "Two independent leads",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 125,
+      "story": "Act IV \u2014 A witness at the terrace and a carrier booking should point to the same person. Find the intersection; neither clue alone proves the rescue.",
+      "prompt": "Return person_id values present in confirmed Sandaluthalaya sightings AND uncancelled bookings whose purpose is carrier. Order by person_id.",
+      "solution": "SELECT person_id FROM sightings WHERE location='Sandaluthalaya' AND confidence='confirmed' INTERSECT SELECT person_id FROM bookings WHERE purpose='carrier' AND cancelled=0 ORDER BY person_id",
+      "tables": [
+        "sightings",
+        "bookings"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "INTERSECT retains IDs in both result sets. Each SELECT returns one compatible column."
+      ],
+      "explanation": "INTERSECT retains IDs in both result sets. Each SELECT returns one compatible column."
+    },
+    {
+      "id": "c-sql-10",
+      "title": "The unfinished delivery",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 125,
+      "story": "Act IV \u2014 One volunteer appears in the delivery roster but has never completed a delivery. A pending job is not a completed one.",
+      "prompt": "Return person_id and name for volunteers with no delivered delivery. Order by person_id. Volunteers with no delivery records also qualify.",
+      "solution": "SELECT p.person_id,p.name FROM people p WHERE p.role='volunteer' AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.person_id=p.person_id AND d.status='delivered') ORDER BY p.person_id",
+      "tables": [
+        "people",
+        "deliveries"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "NOT EXISTS checks for the absence of a matching delivered row and includes people with no deliveries."
+      ],
+      "explanation": "NOT EXISTS checks for the absence of a matching delivered row and includes people with no deliveries."
+    },
+    {
+      "id": "c-sql-11",
+      "title": "The smallest useful order",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 150,
+      "story": "Act V \u2014 The welfare desk needs two towels. Find the smallest completed towel delivery that meets that simple requirement. There is no graph search or universal kit proof.",
+      "prompt": "Among delivered towel deliveries with quantity at least 2, return delivery_id, destination and quantity. Choose the smallest quantity, breaking ties by delivery_id. Return one row.",
+      "solution": "SELECT delivery_id,destination,quantity FROM deliveries WHERE item='towel' AND status='delivered' AND quantity>=2 ORDER BY quantity,delivery_id LIMIT 1",
+      "tables": [
+        "deliveries"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "Filter eligibility, ORDER BY the quantity and tie-break ID, then LIMIT 1."
+      ],
+      "explanation": "Filter eligibility, ORDER BY the quantity and tie-break ID, then LIMIT 1."
+    },
+    {
+      "id": "c-sql-12",
+      "title": "The welfare desk receipt",
+      "kind": "sql",
+      "subject": "SQL",
+      "points": 150,
+      "story": "Act V \u2014 Bring the lecturer home. A current message confirms that Malli was moved out of the rain. Connect the messenger to the receipt; the cat is safe and demanding an attendance certificate.",
+      "prompt": "For subject reunion, return the messenger\u2019s name and message body, ordered by message_id.",
+      "solution": "SELECT p.name,m.body FROM messages m JOIN people p ON p.person_id=m.person_id WHERE m.subject='reunion' ORDER BY m.message_id",
+      "tables": [
+        "people",
+        "messages"
+      ],
+      "parents": [],
+      "hints": [
+        "Break the task into selected columns, source tables, filters and ordering. Consult the SQL section of the field guide.",
+        "A final two-table join connects the reunion message to the volunteer. Full completion is optional; every solved case earns points."
+      ],
+      "explanation": "A final two-table join connects the reunion message to the volunteer. Full completion is optional; every solved case earns points."
+    },
+    {
+      "id": "c-linux-01",
+      "title": "Locate the search desk",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 75,
+      "story": "Act I \u2014 The digital search desk starts in /campus. Establish your location before chasing a relative path.",
+      "prompt": "Print the current directory with pwd.",
+      "solution": "pwd",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "pwd"
+      ],
+      "constructs": [],
+      "files": [],
+      "check_files": [],
+      "check_cwd": true,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use pwd as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use pwd as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-02",
+      "title": "Inventory the evidence",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 75,
+      "story": "Act I \u2014 The incident export contains small text files, not a live operating system. Inventory the available evidence.",
+      "prompt": "List entries of /campus/evidence with ls, one per line in the terminal\u2019s default format.",
+      "solution": "ls evidence",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "ls"
+      ],
+      "constructs": [],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use ls as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use ls as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-03",
+      "title": "Enter the evidence room",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 75,
+      "story": "Act I \u2014 A witness says the note is \u201cin evidence\u201d. Directory navigation is part of finding the right file.",
+      "prompt": "Change directory to /campus/evidence and print the new directory.",
+      "solution": "cd evidence\npwd",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "cd",
+        "pwd"
+      ],
+      "constructs": [],
+      "files": [],
+      "check_files": [],
+      "check_cwd": true,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use cd, pwd as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use cd, pwd as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-04",
+      "title": "Read the weather memo",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 75,
+      "story": "Act II \u2014 Rain changes a cat\u2019s plans. The weather memo explains why an otherwise suspicious carrier trip could be helpful. Compare it with the SQL terrace reservation if you want another angle on the handoff.",
+      "prompt": "Print the complete contents of evidence/weather.txt.",
+      "solution": "cat evidence/weather.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "cat"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/weather.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use cat as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use cat as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-05",
+      "title": "First three timeline entries",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 100,
+      "story": "Act II \u2014 The earliest events establish when Malli left the stage. Read just the beginning of the timeline.",
+      "prompt": "Print the first 3 lines of evidence/timeline.txt.",
+      "solution": "head -n 3 evidence/timeline.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "head"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/timeline.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use head as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use head as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-06",
+      "title": "The latest update",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 100,
+      "story": "Act III \u2014 The search party reached an empty bench. The final updates record where the rescue went next.",
+      "prompt": "Print the final 2 lines of evidence/timeline.txt.",
+      "solution": "tail -n 2 evidence/timeline.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "tail"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/timeline.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use tail as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use tail as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-07",
+      "title": "Search the sighting log",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 100,
+      "story": "Act III \u2014 The log mixes Malli, other cats and unrelated umbrellas. Keep useful lines and their references.",
+      "prompt": "Print matching lines with line numbers for Malli in evidence/sightings.log.",
+      "solution": "grep -n Malli evidence/sightings.log",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "grep"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/sightings.log"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use grep as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use grep as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-08",
+      "title": "Find every log file",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 100,
+      "story": "Act III \u2014 An archive clerk hid another log in a subdirectory. Search paths instead of guessing filenames.",
+      "prompt": "Use find to list all regular *.log files beneath evidence. Sort the resulting relative paths.",
+      "solution": "find evidence -type f -name \"*.log\" | sort",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "find",
+        "sort"
+      ],
+      "constructs": [
+        "pipe"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use find, sort as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use find, sort as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-09",
+      "title": "One helper, one name",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 125,
+      "story": "Act IV \u2014 Helpers signed in twice after going back for tea. Deduplicate names without losing anyone.",
+      "prompt": "Print the unique helper names from evidence/helpers.txt in alphabetical order.",
+      "solution": "sort evidence/helpers.txt | uniq",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "sort",
+        "uniq"
+      ],
+      "constructs": [
+        "pipe"
+      ],
+      "files": [
+        "evidence/helpers.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use sort, uniq as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use sort, uniq as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-10",
+      "title": "Count the library leads",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 125,
+      "story": "Act IV \u2014 Count actual library leads before dispatching the entire search party to the wrong building.",
+      "prompt": "Count the lines containing Library in evidence/sightings.log. Print only the number, no filename.",
+      "solution": "grep Library evidence/sightings.log | wc -l",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "grep",
+        "wc"
+      ],
+      "constructs": [
+        "pipe"
+      ],
+      "files": [
+        "evidence/sightings.log"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use grep, wc as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use grep, wc as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-11",
+      "title": "Shortest walking estimate",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 125,
+      "story": "Act IV \u2014 Walking estimates include a slower detour. Numeric ordering is different from alphabetic ordering.",
+      "prompt": "Print the smallest number from evidence/walk_minutes.txt using a numeric sort and a one-line head.",
+      "solution": "sort -n evidence/walk_minutes.txt | head -n 1",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "sort",
+        "head"
+      ],
+      "constructs": [
+        "pipe"
+      ],
+      "files": [
+        "evidence/walk_minutes.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use sort, head as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use sort, head as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-linux-12",
+      "title": "Who keeps reporting carriers?",
+      "kind": "linux",
+      "subject": "Linux",
+      "points": 125,
+      "story": "Act V \u2014 Repeated carrier reports are not independent witnesses. Count duplicate lines to see what was repeated.",
+      "prompt": "Print the lines containing carrier (case-insensitive) in evidence/carriers.log, sorted, with adjacent duplicate counts. Preserve original letter case.",
+      "solution": "grep -i carrier evidence/carriers.log | sort | uniq -c",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "grep",
+        "sort",
+        "uniq"
+      ],
+      "constructs": [
+        "pipe"
+      ],
+      "files": [
+        "evidence/carriers.log"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use grep, sort, uniq as shown in the guide; preserve the requested order, line counts and output format."
+      ],
+      "explanation": "Use grep, sort, uniq as shown in the guide; preserve the requested order, line counts and output format."
+    },
+    {
+      "id": "c-shell-01",
+      "title": "The search badge",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 75,
+      "story": "Act I \u2014 Assemble the search party. Malli\u2019s name belongs in a variable, not repeated in every command.",
+      "prompt": "Set cat to Gamage Malli and print Searching for Gamage Malli.",
+      "solution": "cat=\"Gamage Malli\"\necho \"Searching for $cat\"",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "echo"
+      ],
+      "constructs": [
+        "assignment"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s assignment example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s assignment example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-02",
+      "title": "Radio check",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 75,
+      "story": "Act I \u2014 Assemble the search party. The search desk must handle a message supplied at run time.",
+      "prompt": "Read one line into location from the input panel. Print Dispatch: followed by that value. Test input is Main Library.",
+      "solution": "read location\necho \"Dispatch: $location\"",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "read",
+        "echo"
+      ],
+      "constructs": [],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "Main Library\n",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s read, echo example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s read, echo example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-03",
+      "title": "Make the scratch desk",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 75,
+      "story": "Act I \u2014 Assemble the search party. Keep working files separate from the original evidence.",
+      "prompt": "Create /campus/work/search and print that path after changing into it.",
+      "solution": "mkdir /campus/work/search\ncd /campus/work/search\npwd",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "mkdir",
+        "cd",
+        "pwd"
+      ],
+      "constructs": [],
+      "files": [],
+      "check_files": [],
+      "check_cwd": true,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s mkdir, cd, pwd example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s mkdir, cd, pwd example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-04",
+      "title": "Save a filtered lead",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 100,
+      "story": "Act II \u2014 Preserve the evidence. A saved log lets the next volunteer verify the same lines. This script preserves the same Malli lines used by the Linux witness search.",
+      "prompt": "Write all Malli lines from evidence/sightings.log into /campus/work/malli.log. Do not print terminal output.",
+      "solution": "grep Malli evidence/sightings.log > /campus/work/malli.log",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "grep"
+      ],
+      "constructs": [
+        "redirect"
+      ],
+      "files": [
+        "evidence/sightings.log"
+      ],
+      "check_files": [
+        "/campus/work/malli.log"
+      ],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s redirect example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s redirect example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-05",
+      "title": "Append a safe arrival",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 100,
+      "story": "Act II \u2014 Preserve the evidence. Two scratch notes can form a tiny route without editing evidence.",
+      "prompt": "Write Stage and then Library as two lines in /campus/work/route.txt using > then >>. Print no terminal output.",
+      "solution": "echo Stage > /campus/work/route.txt\necho Library >> /campus/work/route.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "echo"
+      ],
+      "constructs": [
+        "redirect",
+        "append"
+      ],
+      "files": [],
+      "check_files": [
+        "/campus/work/route.txt"
+      ],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s redirect example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s redirect example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-06",
+      "title": "Call three search teams",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 100,
+      "story": "Act II \u2014 Preserve the evidence. A small loop calls each team without three copied commands.",
+      "prompt": "Use a for loop to print Search CS, Search Wala and Search Library on separate lines in that order.",
+      "solution": "for place in CS Wala Library; do\n echo \"Search $place\"\ndone",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "echo"
+      ],
+      "constructs": [
+        "for"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s for example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s for example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-07",
+      "title": "Carry the briefing safely",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 125,
+      "story": "Act IV \u2014 Check the rescue plan. Preserve the source memo and give the working copy a clear name.",
+      "prompt": "Copy evidence/weather.txt to /campus/work/brief.txt, then rename the scratch copy to /campus/work/weather-copy.txt. Print no output; leave no brief.txt.",
+      "solution": "cp evidence/weather.txt /campus/work/brief.txt\nmv /campus/work/brief.txt /campus/work/weather-copy.txt",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "cp",
+        "mv"
+      ],
+      "constructs": [],
+      "files": [
+        "evidence/weather.txt"
+      ],
+      "check_files": [
+        "/campus/work/weather-copy.txt",
+        "/campus/work/brief.txt"
+      ],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s cp, mv example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s cp, mv example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-08",
+      "title": "Check the rescue note",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 125,
+      "story": "Act IV \u2014 Check the rescue plan. A file check stops a missing note becoming a false confirmation.",
+      "prompt": "If evidence/reunion.txt is a regular file, print RESCUE CONFIRMED; otherwise print KEEP SEARCHING. Use an if block and -f.",
+      "solution": "if [ -f evidence/reunion.txt ]; then\n echo \"RESCUE CONFIRMED\"\nelse\n echo \"KEEP SEARCHING\"\nfi",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "[",
+        "echo"
+      ],
+      "constructs": [
+        "if"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s if example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s if example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-09",
+      "title": "Enough names for a team?",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 125,
+      "story": "Act IV \u2014 Check the rescue plan. Use a line count in a simple decision; no advanced text processing is required.",
+      "prompt": "Read evidence/helpers.txt with wc -l through input redirection into variable count using command substitution. If count is at least 3 print TEAM READY; otherwise print NEED HELP.",
+      "solution": "count=$(wc -l < evidence/helpers.txt)\nif [ \"$count\" -ge 3 ]; then\n echo \"TEAM READY\"\nelse\n echo \"NEED HELP\"\nfi",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "wc",
+        "[",
+        "echo"
+      ],
+      "constructs": [
+        "assignment",
+        "substitution",
+        "input_redirect",
+        "if"
+      ],
+      "files": [
+        "evidence/helpers.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s assignment, substitution, input_redirect, if example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s assignment, substitution, input_redirect, if example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-10",
+      "title": "A three-step radio countdown",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 150,
+      "story": "Act V \u2014 Bring our lecturer home. A bounded countdown is enough scripting for the radio check.",
+      "prompt": "Use a while loop and integer arithmetic to print 3, 2, 1 on separate lines. Stop before zero.",
+      "solution": "n=3\nwhile [ \"$n\" -gt 0 ]; do\n echo \"$n\"\n n=$((n-1))\ndone",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "[",
+        "echo"
+      ],
+      "constructs": [
+        "while",
+        "arithmetic"
+      ],
+      "files": [],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s while, arithmetic example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s while, arithmetic example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-11",
+      "title": "Read every witness note",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 150,
+      "story": "Act V \u2014 Bring our lecturer home. A wildcard can collect two witness notes in one repeatable script.",
+      "prompt": "Use a for loop over evidence/notes/*.txt. Print each note\u2019s contents in alphabetical filename order.",
+      "solution": "for note in evidence/notes/*.txt; do\n cat \"$note\"\ndone",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "cat"
+      ],
+      "constructs": [
+        "for"
+      ],
+      "files": [
+        "evidence/notes/a.txt",
+        "evidence/notes/b.txt"
+      ],
+      "check_files": [],
+      "check_cwd": false,
+      "stdin": "",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s for example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s for example. Run small parts first, then submit the complete script from /campus."
+    },
+    {
+      "id": "c-shell-12",
+      "title": "The final dispatch file",
+      "kind": "shell",
+      "subject": "Shell",
+      "points": 150,
+      "story": "Act V \u2014 Bring our lecturer home. The rescue ends with a checked dispatch, a dry cat, and one very sleepy guest lecturer. The SQL welfare receipt and the final Linux timeline entries independently support the destination.",
+      "prompt": "Read one location from the input panel. If it equals Main Library, save MALLI SAFE there to /campus/work/dispatch.txt; otherwise save VERIFY LOCATION. Substitute the actual input for there: expected line is MALLI SAFE Main Library. Print no terminal output.",
+      "solution": "read destination\nif [ \"$destination\" = \"Main Library\" ]; then\n echo \"MALLI SAFE $destination\" > /campus/work/dispatch.txt\nelse\n echo \"VERIFY LOCATION\" > /campus/work/dispatch.txt\nfi",
+      "tables": [],
+      "parents": [],
+      "commands": [
+        "read",
+        "[",
+        "echo"
+      ],
+      "constructs": [
+        "if",
+        "redirect"
+      ],
+      "files": [],
+      "check_files": [
+        "/campus/work/dispatch.txt"
+      ],
+      "check_cwd": false,
+      "stdin": "Main Library\n",
+      "hints": [
+        "Use the terminal file list and the matching worked example in the field guide.",
+        "Use the guide\u2019s if, redirect example. Run small parts first, then submit the complete script from /campus."
+      ],
+      "explanation": "Use the guide\u2019s if, redirect example. Run small parts first, then submit the complete script from /campus."
+    }
+  ]
+}

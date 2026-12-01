@@ -1,0 +1,165 @@
+# PRIVATE classroom-shell solutions. NOT a host setup script.
+
+# Tryout: The Rehearsal / t-linux-01 / Where am I?
+# Input panel: ''
+pwd
+
+# Tryout: The Rehearsal / t-linux-02 / Open the rehearsal note
+# Input panel: ''
+cat evidence/welcome.txt
+
+# Tryout: The Rehearsal / t-linux-03 / Find the cat line
+# Input panel: ''
+grep Malli evidence/sightings.log
+
+# Tryout: The Rehearsal / t-linux-04 / Count a short list
+# Input panel: ''
+cat evidence/helpers.txt | wc -l
+
+# Tryout: The Rehearsal / t-shell-01 / Your detective badge
+# Input panel: ''
+badge=Rookie
+echo "Investigator: $badge"
+
+# Tryout: The Rehearsal / t-shell-02 / Save a note
+# Input panel: ''
+echo "Malli is safe" > /campus/work/note.txt
+
+# Tryout: The Rehearsal / t-shell-03 / Call the search party
+# Input panel: ''
+for team in A B; do
+ echo "Team $team"
+done
+
+# Tryout: The Rehearsal / t-shell-04 / Check the welcome file
+# Input panel: ''
+if [ -f evidence/welcome.txt ]; then
+ echo READY
+else
+ echo MISSING
+fi
+
+# CSC101:Investigation / c-linux-01 / Locate the search desk
+# Input panel: ''
+pwd
+
+# CSC101:Investigation / c-linux-02 / Inventory the evidence
+# Input panel: ''
+ls evidence
+
+# CSC101:Investigation / c-linux-03 / Enter the evidence room
+# Input panel: ''
+cd evidence
+pwd
+
+# CSC101:Investigation / c-linux-04 / Read the weather memo
+# Input panel: ''
+cat evidence/weather.txt
+
+# CSC101:Investigation / c-linux-05 / First three timeline entries
+# Input panel: ''
+head -n 3 evidence/timeline.txt
+
+# CSC101:Investigation / c-linux-06 / The latest update
+# Input panel: ''
+tail -n 2 evidence/timeline.txt
+
+# CSC101:Investigation / c-linux-07 / Search the sighting log
+# Input panel: ''
+grep -n Malli evidence/sightings.log
+
+# CSC101:Investigation / c-linux-08 / Find every log file
+# Input panel: ''
+find evidence -type f -name "*.log" | sort
+
+# CSC101:Investigation / c-linux-09 / One helper, one name
+# Input panel: ''
+sort evidence/helpers.txt | uniq
+
+# CSC101:Investigation / c-linux-10 / Count the library leads
+# Input panel: ''
+grep Library evidence/sightings.log | wc -l
+
+# CSC101:Investigation / c-linux-11 / Shortest walking estimate
+# Input panel: ''
+sort -n evidence/walk_minutes.txt | head -n 1
+
+# CSC101:Investigation / c-linux-12 / Who keeps reporting carriers?
+# Input panel: ''
+grep -i carrier evidence/carriers.log | sort | uniq -c
+
+# CSC101:Investigation / c-shell-01 / The search badge
+# Input panel: ''
+cat="Gamage Malli"
+echo "Searching for $cat"
+
+# CSC101:Investigation / c-shell-02 / Radio check
+# Input panel: 'Main Library\n'
+read location
+echo "Dispatch: $location"
+
+# CSC101:Investigation / c-shell-03 / Make the scratch desk
+# Input panel: ''
+mkdir /campus/work/search
+cd /campus/work/search
+pwd
+
+# CSC101:Investigation / c-shell-04 / Save a filtered lead
+# Input panel: ''
+grep Malli evidence/sightings.log > /campus/work/malli.log
+
+# CSC101:Investigation / c-shell-05 / Append a safe arrival
+# Input panel: ''
+echo Stage > /campus/work/route.txt
+echo Library >> /campus/work/route.txt
+
+# CSC101:Investigation / c-shell-06 / Call three search teams
+# Input panel: ''
+for place in CS Wala Library; do
+ echo "Search $place"
+done
+
+# CSC101:Investigation / c-shell-07 / Carry the briefing safely
+# Input panel: ''
+cp evidence/weather.txt /campus/work/brief.txt
+mv /campus/work/brief.txt /campus/work/weather-copy.txt
+
+# CSC101:Investigation / c-shell-08 / Check the rescue note
+# Input panel: ''
+if [ -f evidence/reunion.txt ]; then
+ echo "RESCUE CONFIRMED"
+else
+ echo "KEEP SEARCHING"
+fi
+
+# CSC101:Investigation / c-shell-09 / Enough names for a team?
+# Input panel: ''
+count=$(wc -l < evidence/helpers.txt)
+if [ "$count" -ge 3 ]; then
+ echo "TEAM READY"
+else
+ echo "NEED HELP"
+fi
+
+# CSC101:Investigation / c-shell-10 / A three-step radio countdown
+# Input panel: ''
+n=3
+while [ "$n" -gt 0 ]; do
+ echo "$n"
+ n=$((n-1))
+done
+
+# CSC101:Investigation / c-shell-11 / Read every witness note
+# Input panel: ''
+for note in evidence/notes/*.txt; do
+ cat "$note"
+done
+
+# CSC101:Investigation / c-shell-12 / The final dispatch file
+# Input panel: 'Main Library\n'
+read destination
+if [ "$destination" = "Main Library" ]; then
+ echo "MALLI SAFE $destination" > /campus/work/dispatch.txt
+else
+ echo "VERIFY LOCATION" > /campus/work/dispatch.txt
+fi

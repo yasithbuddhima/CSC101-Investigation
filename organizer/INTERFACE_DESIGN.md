@@ -1,40 +1,37 @@
-# Interface redesign — 27 November 2026
+# Current interface — two games, same design
+
+Edition 3, 1 December 2026. Preserve the established forest-green/gold palette, cat artwork, page typography, full-width campus map and two-column case panel. Original competition/game references were CTFd's separate challenge/scoreboard pages and Path of Exile's connected progression graph; no assets were copied. Older interface notes are archived.
+
+## Functional additions
+
+- Home retains artwork/registration, with two choice panels using existing styles: easy Tryout and CSC101:Investigation.
+- Investigation and Leaderboard add a two-game switch using existing button styles. URL query `game=tryout|competition` selects the mode; selected case can be linked with its hash.
+- The map uses three lanes (SQL, Linux, Shell), subject filter, optional story-lead trails and existing solved/open marker styling. All competition nodes open together on admin start. The long map scrolls vertically, retaining full page width.
+- Case panel stays split: description and focused evidence on left; same code editor and output on right. SQL cases show table cards; terminal cases show virtual evidence paths and a read-input panel. Run/Submit/Hint retain their existing positions/styles.
+- Terminal output is a themed monospace console; scratch files can be expanded below it. Workspace Reset clears exploration only. Practice adds free Worked explanation after an attempt and a personal Restart control. Restart clears only own practice score/progress, never competition.
+- Tryout header counts personal elapsed time and stops at full completion. Competition header keeps the shared countdown/pause/stop states. Boards are mode-specific and show elapsed/time-at-score while preserving podium/search/progress styles.
+- /control-room stays unlisted and requires server-side admin authentication. A selector chooses which game's users/scores to review; shared event controls apply only to Competition. Tryout cannot be globally stopped or paused. Score adjustments are mode-specific and audited.
 
 ## Routes
-- `/`: story introduction, event overview, rules and participant registration. Existing session offers Continue investigation.
-- `/investigation`: connected campus case map, current story, task, focused schemas, SQL editor, results and hints.
-- `/leaderboard`: public live top three, full ranked table, search and completion bars. No student IDs or real names.
-- `/reference`: existing participant SQL guide.
-- `/control-room`: unlisted organizer login and operations. Public pages contain no link here. The URL itself is not a security boundary; server-side admin authentication protects private APIs.
 
-## Visual references
-- [CTFd challenge requirements](https://docs.ctfd.io/docs/challenges/requirements/): prerequisite-based challenge trees and progression through connected cases.
-- [CTFd scoring overview](https://docs.ctfd.io/docs/scoring/overview/): dedicated competition scoreboard. Our event keeps its own agreed score and tiebreak rules and does not freeze standings.
-- [Path of Exile passive skill tree](https://www.pathofexile.com/passive-skill-tree): connected-node progression and state emphasis, adapted to a much smaller illustrated campus case map.
+Home `/`; Investigation `/investigation?game=tryout` or `?game=competition`; Leaderboard `/leaderboard?game=...`; combined guide `/reference`; private organizer login `/control-room`. There are no public admin links. Hiding a URL is not the security boundary; authenticated APIs protect private records and all competition controls.
 
-These informed original code-native artwork and interaction patterns; no third-party visual assets were copied. The CSSC palette is forest green, pale green and warm gold. Home has a white/brown-spotted cat illustration, map has a fictional coast/contour/building backdrop, and cases sit on connecting trails rather than in a block grid. Map locations are schematic story positions, not a geographic survey.
+## Frontend/back-end contract
 
-## Focused schemas
-Each level carries a `schemas` array: required tables plus two extra leads (and protocols for the advanced act). Locked levels have no schemas. The frontend displays columns/type only for the selected case. The database remains fully queryable for discovery; this is navigation help, not a table-access restriction. No full schema blob is included in player state.
+Catalog provides names/counts/max points. Player state provides kind, subject, map position, narrative leads, prompt/story, own solve/hint state and scoped schema/file list. It never sends competition solutions. Practice solutions are fetched separately only after attempt. The original HTML map and editor/result IDs remain, and renderers switch content by task type rather than replacing the UI.
 
-## Control room
-Sign in using server's printed admin token. A separate random HttpOnly SameSite=Strict cookie gives an eight-hour admin session, held server-side and invalidated on server restart. Five failed token logins per address per minute are throttled. HTTPS deployment must set CSC_HTTPS=1. Keep token private and use HTTPS for untrusted networks.
-
-Authenticated operations:
-- View all participants' IDs, real/display names, solves, hints, warnings, penalties, adjustments and final scores.
-- Start an event that has not started.
-- Pause (save remaining time, block queries/hints/submissions) and resume.
-- Stop submissions; explicit typed STOP required.
-- Restart a new 90-minute clock; typed RESTART required. Accounts/scores/progress/hints remain intact. This does not create a fresh competition or delete data.
-- Adjust a participant's score by signed integer with a required reason. It is a separate additive adjustment, and every change is audited.
-- Review latest 100 query/submission/blocked-operation/organizer events and sign out.
-
-`/api/start` has been retired. Use `/api/admin/login`, `/api/admin/state`, `/api/admin/action`, `/api/admin/logout`. POST `admin/action` takes action start/pause/resume/stop/restart/adjust_score. Stop/restart need confirm equal to uppercase action. Score adjustments need player, delta and reason. A token passed directly to an action is not sufficient; login cookie is required.
-
-The private DB gets an additive `players.adjustment INTEGER DEFAULT 0` migration. Clock states are persisted in settings (`start`, `clock_status`, `paused_remaining`). Existing databases and legacy saved start times are supported. No accounts, scores or historical solves are cleared automatically.
+The terminal is an explicit classroom subset, not a full PTY. The editor accepts whole scripts; Run preserves task state, Submit replays from /campus. The guide explains supported commands, flags, quoting, input and limits. No host shell or network command is exposed.
 
 ## Verification
-31 tests passed, including socket-free request handler checks for all new auth boundaries, scoped schemas, clock transitions, privacy, adjustments, logout and public page separation. One network HTTP test was skipped because this environment cannot open a listening socket. Python compilation and JavaScript syntax passed. Firefox headless crashed before a local screenshot, so browser appearance/interaction and actual LAN behavior still need verification on the event machine. No successful 100-client test has been recorded.
 
-## Investigation workspace layout
-The map spans the investigation page width above a full-width case panel. The case panel has description, objective and focused schema on the left; SQL editor, action buttons, hints and results on the right. Below 800px these columns stack. Map background and trail SVGs stretch together to keep waypoint connections aligned in the wide map viewport.
+Unit/handler coverage includes every case, mode isolation, independent scoring, personal and shared clocks, guest promotion, explanations, restart boundaries, private APIs, SQL restrictions and shell semantics/escapes/limits. A real localhost HTTP test completed both games using temporary data outside the socket-restricted sandbox. This does not verify every browser, campus networking with 100 clients or difficulty pacing. See the current handoff/runbook and test output for verification details.
+
+Current revision verification: **48 tests passed**, including real localhost HTTP flows with isolated fixtures. Firefox smoke tests passed for the fitted map/no scrollbars, case dialogs, terminal Enter/history/Tab/cd and submission, nano Write Out/run/submit, congratulations popup, live phase switching, draft preservation and registration. Screenshots of the map and editor were inspected. Python/JavaScript syntax checks passed. A fresh student pilot and 100-client campus load test remain outstanding.
+
+## Current player-focused revision
+
+The public game selector has been removed. Before Start only rehearsal is shown; once Start publishes the investigation, rehearsal disappears from pages and public APIs. `/api/lobby` supplies the current phase, and navigation labels switch between Tryout and Investigation. Stale tabs receive game_changed and preserve drafts while switching. Staff can use Show tryout to republish rehearsal; stop/expiry keep investigation standings visible.
+
+The official campus plan replaces three subject lanes. The displayed campus-map.svg is a stylized vector redraw based on page 2 of https://www.dceu.ruh.ac.lk/assets/convocation/2025Dec/Location-map-1.pdf. It removes print margins and scales uniformly within the available viewport; case coordinates use the same normalized layout. SQL markers are blue, Linux amber, and Shell purple, with a text legend and solved check marks. Pins are case waypoints, not surveyed incident locations. The explorer fits the viewport and uses zoom/drag without scrollbars. Cases open in native dialogs with focus management and Back to campus; map zoom/pan is retained.
+
+Linux now uses a command-prompt UI with transcript/history/Tab/cd, not a textarea. Scripting uses a nano-style editor with real virtual Write Out, keyboard/footer controls, line numbers and saved/modified state. Newly scored cases open an animated celebration dialog, respecting reduced-motion preferences. Repeated submissions do not celebrate or score again. The home caption is CSC101 CASE FILE / MALLI-001. User-irrelevant operational labels are removed from public pages.

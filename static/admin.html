@@ -41,14 +41,14 @@
                 <div class="actions"><button data-action="start">Start</button><button data-action="pause"
                         class="secondary">Pause</button><button data-action="resume"
                         class="secondary">Resume</button><button data-action="stop" class="danger">Stop
-                        event</button><button data-action="restart" class="gold">Restart 90-minute clock</button></div>
+                        event</button><button data-action="show_tryout" class="secondary">Show tryout</button><button data-action="restart" class="gold">Restart 90-minute clock</button></div>
                 <p class="fine">Pause preserves remaining time. Stop closes submissions. Restart starts 90 minutes and
                     keeps accounts, scores, hints, and progress.</p>
             </section>
             <div class="admin-stats" id="admin-stats"></div>
             <section class="panel">
                 <div class="sectionhead">
-                    <h2>Participants &amp; scores</h2><label class="search-label">Search records<input id="admin-search"
+                    <h2>Participants &amp; scores</h2><label>Game<select id="admin-game"><option value="competition">Competition</option><option value="tryout">Tryout</option></select></label><label class="search-label">Search records<input id="admin-search"
                             type="search" placeholder="Student ID, name or display name"></label>
                 </div>
                 <div class="table-scroll">

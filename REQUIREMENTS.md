@@ -66,3 +66,26 @@ Lists Computer Science department, main library, students' canteen and main entr
 - Unlisted /control-room protects all operations with server-authenticated admin sessions; private records and scores visible there only.
 - Admin supports start, pause/resume, stop, restart preserving scores, audited score adjustments, user search and latest activity. Old /api/start is retired.
 - Public leaderboard remains live and exposes display names only. Existing registrations/progress are preserved; additive score-adjustment migration.
+
+## Edition 3 — confirmed two-game requirements (1 December 2026)
+
+- Competition title is CSC101:Investigation. Keep the current visual design, page structure and full-width map/two-column case workspace.
+- Two separate games: easy always-open Tryout and moderate 90-minute Competition.
+- Tryout needs no organizer token, permits guests, has its own leaderboard and personal count-up timer from explicit Start. Free hints/worked explanations after an attempt; player can restart their own practice.
+- Competition starts only through authenticated admin controls. Highest score wins even without full completion; students should earn through their strongest subject. No compulsory cross-subject gates. Live leaderboard retained.
+- Cover SQL plus basic Linux commands and shell scripting inside the website. Requested commands: pwd, ls, cd, cat, head, tail, grep, find, sort, uniq, wc, pipes, redirection, variables, read, if, for and while. Additional safe scratch-file commands are documented.
+- Implemented pool: 12 easy tryout tasks and 36 independent competition tasks, balanced by task count across SQL, Linux and Shell. 675 practice points, 3,900 competition points.
+- Current SQL finales are moderate; retired recursion/window-function/universal-kit proof tasks remain only in archives. Story now has five connected parts and complementary SQL/log/script evidence.
+- The browser terminal is a bounded, documented classroom shell over virtual campus files, not arbitrary host Bash. Runs preserve per-case exploration; submissions replay cleanly. Read scripts are tested with alternative inputs.
+- Progress/hints/points/files/clocks isolated by game. Existing registrations and v2 historical results preserved. New private tables namespace edition-3 runs and new competition timer uses v3: settings.
+- Combined participant guide maintained in SQL_REFERENCE.md, rendered to /reference with tools/build_guide.py. User-supplied general DBMS manual remains an input reference rather than a permitted-command list.
+- Identical evidence for everyone, individual participation/no AI or outside help, and all necessary reference examples remain mandatory.
+
+## Latest requested UX changes (supersedes parallel public availability)
+- Show only Tryout before administrator Start; after Start hide Tryout and show only CSC101:Investigation. Remove the two game-switch buttons and user-irrelevant operational labels. Enforce the phase on server endpoints, not only through hidden buttons.
+- Campus map uses the official university plan with scattered case pins, not three subject columns. Fit full viewport height; no map scrollbar. Zoom/pan and subject filter remain.
+- Selected case opens in a dialog, with Back to campus preserving the map view. Do not place the challenge below the map.
+- Linux has prompt-based Enter execution, history, path completion and cwd tracking; shell scripts have a nano-style editor with keyboard controls and virtual Write Out.
+- Newly completed cases show an animated congratulations popup; duplicate submissions do not repeat awards.
+- Home artwork caption changed to CSC101 CASE FILE / MALLI-001.
+- Private Show tryout control returns the public phase to practice without clearing scores; inactive public APIs reject stale tabs.
