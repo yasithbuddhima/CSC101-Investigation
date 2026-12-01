@@ -1,1 +1,107 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control room · CSC101</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body data-page="admin"><header class="topbar"><a class="brand" href="/">CSC<span>101</span><small>ORGANIZER CONTROL ROOM</small></a><div class="clock-chip"><span class="clock-label">EVENT CLOCK</span><strong id="timer">Awaiting briefing</strong></div></header><main><section class="page-heading"><div><p class="eyebrow">ORGANIZER ACCESS</p><h1>Control room.</h1><p>Event operations and participant records. Authorized organizers only.</p></div></section><section id="admin-login" class="panel login-panel"><form id="admin-form"><h2>Sign in with your organizer token</h2><p>Use the token printed in the server terminal.</p><label>Administrator token<input id="admin-token" type="password" required autocomplete="current-password"></label><button>Unlock control room</button></form></section><div id="admin-workspace" hidden><section class="panel"><div class="sectionhead"><div><h2>Event controls</h2><p id="admin-clock-status"></p></div><button id="admin-logout" class="secondary">Sign out</button></div><div class="actions"><button data-action="start">Start</button><button data-action="pause" class="secondary">Pause</button><button data-action="resume" class="secondary">Resume</button><button data-action="stop" class="danger">Stop event</button><button data-action="restart" class="gold">Restart 90-minute clock</button></div><p class="fine">Pause preserves remaining time. Stop closes submissions. Restart starts 90 minutes and keeps accounts, scores, hints, and progress.</p></section><div class="admin-stats" id="admin-stats"></div><section class="panel"><div class="sectionhead"><h2>Participants &amp; scores</h2><label class="search-label">Search records<input id="admin-search" type="search" placeholder="Student ID, name or display name"></label></div><div class="table-scroll"><table><thead><tr><th>Rank</th><th>Student ID</th><th>Real name</th><th>Display name</th><th>Solved</th><th>Hints</th><th>Warnings</th><th>Penalty</th><th>Adjustment</th><th>Score</th></tr></thead><tbody id="admin-users"></tbody></table></div></section><section class="panel"><h2>Review a score</h2><p>Use positive points to restore an unfair penalty, or negative points for a reviewed deduction. Every adjustment is logged.</p><form id="adjust-form" class="inline-form"><label>Participant<select id="adjust-player" required></select></label><label>Points<input id="adjust-delta" type="number" min="-10000" max="10000" step="1" required></label><label>Reason<input id="adjust-reason" minlength="3" maxlength="300" required></label><button>Record adjustment</button></form></section><section class="panel"><h2>Recent activity</h2><p>Latest 100 query, submission, restriction and organizer events.</p><div class="table-scroll audit-scroll"><table><thead><tr><th>Time</th><th>Participant</th><th>Event</th><th>Details</th></tr></thead><tbody id="admin-audit"></tbody></table></div></section></div><p id="notice" class="notice" role="status" aria-live="polite"></p></main><footer>CSSC · University of Ruhuna · Wellamadama, Matara<span>Individual play. No AI or outside assistance. Your field guide is allowed.</span></footer></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Control room · CSC101</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+
+<body data-page="admin">
+    <header class="topbar"><a class="brand" href="/">CSC<span>101</span><small>ORGANIZER CONTROL ROOM</small></a>
+        <div class="clock-chip"><span class="clock-label">EVENT CLOCK</span><strong id="timer">Awaiting
+                briefing</strong></div>
+    </header>
+    <main>
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">ORGANIZER ACCESS</p>
+                <h1>Control room.</h1>
+                <p>Event operations and participant records. Authorized organizers only.</p>
+            </div>
+        </section>
+        <section id="admin-login" class="panel login-panel">
+            <form id="admin-form">
+                <h2>Sign in with your organizer token</h2>
+                <p>Use the token printed in the server terminal.</p><label>Administrator token<input id="admin-token"
+                        type="password" required autocomplete="current-password"></label><button>Unlock control
+                    room</button>
+            </form>
+        </section>
+        <div id="admin-workspace" hidden>
+            <section class="panel">
+                <div class="sectionhead">
+                    <div>
+                        <h2>Event controls</h2>
+                        <p id="admin-clock-status"></p>
+                    </div><button id="admin-logout" class="secondary">Sign out</button>
+                </div>
+                <div class="actions"><button data-action="start">Start</button><button data-action="pause"
+                        class="secondary">Pause</button><button data-action="resume"
+                        class="secondary">Resume</button><button data-action="stop" class="danger">Stop
+                        event</button><button data-action="restart" class="gold">Restart 90-minute clock</button></div>
+                <p class="fine">Pause preserves remaining time. Stop closes submissions. Restart starts 90 minutes and
+                    keeps accounts, scores, hints, and progress.</p>
+            </section>
+            <div class="admin-stats" id="admin-stats"></div>
+            <section class="panel">
+                <div class="sectionhead">
+                    <h2>Participants &amp; scores</h2><label class="search-label">Search records<input id="admin-search"
+                            type="search" placeholder="Student ID, name or display name"></label>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student ID</th>
+                                <th>Real name</th>
+                                <th>Display name</th>
+                                <th>Solved</th>
+                                <th>Hints</th>
+                                <th>Warnings</th>
+                                <th>Penalty</th>
+                                <th>Adjustment</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel">
+                <h2>Review a score</h2>
+                <p>Use positive points to restore an unfair penalty, or negative points for a reviewed deduction. Every
+                    adjustment is logged.</p>
+                <form id="adjust-form" class="inline-form"><label>Participant<select id="adjust-player"
+                            required></select></label><label>Points<input id="adjust-delta" type="number" min="-10000"
+                            max="10000" step="1" required></label><label>Reason<input id="adjust-reason" minlength="3"
+                            maxlength="300" required></label><button>Record adjustment</button></form>
+            </section>
+            <section class="panel">
+                <h2>Recent activity</h2>
+                <p>Latest 100 query, submission, restriction and organizer events.</p>
+                <div class="table-scroll audit-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Participant</th>
+                                <th>Event</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-audit"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </main>
+    <footer>CSSC · University of Ruhuna · Wellamadama, Matara<span>Individual play. No AI or outside assistance. Your
+            field guide is allowed.</span></footer>
+</body>
+
+</html>
